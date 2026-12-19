@@ -1,0 +1,12 @@
+{
+  "name": "Hangman",
+  "short_name": "Hangman",
+  "description": "Voice remote for the Hangman game on FiestaBoard",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F8FAFB",
+  "theme_color": "#1B3FA0",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

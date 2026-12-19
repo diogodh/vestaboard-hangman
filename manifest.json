@@ -1,0 +1,140 @@
+{
+  "id": "vestaboard_hangman",
+  "name": "Hangman",
+  "version": "1.0.0",
+  "description": "Hangman on your board, played by voice from your phone, in English or Portuguese",
+  "author": "Diogo",
+  "icon": "gamepad-2",
+  "category": "entertainment",
+  "repository": "https://github.com/diogodh/vestaboard-hangman",
+  "documentation": "README.md",
+  "screenshots": [
+    {
+      "src": "docs/board-display.png",
+      "alt": "Hangman on a Vestaboard Note: theme, hidden letters as white tiles, wrong letters and lives",
+      "primary": true
+    }
+  ],
+  "fiestaboard_version": ">=10.0.0",
+  "live_data": true,
+  "supports_triggers": true,
+  "data_files": [
+    "words_en.json",
+    "words_pt.json"
+  ],
+  "settings_schema": {
+    "type": "object",
+    "properties": {
+      "language": {
+        "type": "string",
+        "title": "Default language",
+        "description": "Language of the words and the board text when the phone doesn't choose one. The phone can switch it for each game.",
+        "enum": [
+          "en",
+          "pt"
+        ],
+        "enumNames": [
+          "English",
+          "Português"
+        ],
+        "default": "en"
+      },
+      "lives": {
+        "type": "integer",
+        "title": "Lives",
+        "description": "Mistakes allowed before you lose. 10 draws the whole hangman, one stroke per mistake.",
+        "default": 10,
+        "minimum": 3,
+        "maximum": 10
+      },
+      "board_minutes": {
+        "type": "integer",
+        "title": "Minutes on the board without moves",
+        "description": "If nobody plays for this long, the board goes back to its normal schedule.",
+        "default": 480,
+        "minimum": 5,
+        "maximum": 1440
+      },
+      "custom_words": {
+        "type": "string",
+        "title": "Your own themes (optional)",
+        "description": "One theme per line: 'Theme: word, word, word'. Up to 15 characters per word, spaces included. Offered in both languages.",
+        "default": "",
+        "ui:widget": "textarea"
+      }
+    }
+  },
+  "variables": {
+    "groups": {
+      "game": {
+        "label": "Game"
+      }
+    },
+    "simple": {
+      "theme": {
+        "description": "Theme of the word in play",
+        "type": "string",
+        "max_length": 15,
+        "group": "game",
+        "example": "COUNTRIES"
+      },
+      "masked": {
+        "description": "The word with hidden letters as _",
+        "type": "string",
+        "max_length": 29,
+        "group": "game",
+        "example": "P _ _ T _ _ _ L"
+      },
+      "wrong_letters": {
+        "description": "Wrong letters guessed so far",
+        "type": "string",
+        "max_length": 10,
+        "group": "game",
+        "example": "ESI"
+      },
+      "lives": {
+        "description": "Lives left",
+        "type": "string",
+        "max_length": 2,
+        "group": "game",
+        "example": "7"
+      },
+      "status": {
+        "description": "idle, playing, won or lost",
+        "type": "string",
+        "max_length": 7,
+        "group": "game",
+        "example": "playing"
+      },
+      "language": {
+        "description": "Language of the game in play: en or pt",
+        "type": "string",
+        "max_length": 2,
+        "group": "game",
+        "example": "en"
+      }
+    }
+  },
+  "teaser": "HANGMAN ESI ❤7",
+  "previews": [
+    {
+      "device_type": "flagship",
+      "rows": [
+        "",
+        "      COUNTRIES",
+        "",
+        "    P{69}{69}T{69}{69}{69}L",
+        "",
+        "ESI                 ❤7"
+      ]
+    },
+    {
+      "device_type": "note",
+      "rows": [
+        "   COUNTRIES",
+        "   P{69}{69}T{69}{69}{69}L",
+        "ESI          ❤7"
+      ]
+    }
+  ]
+}

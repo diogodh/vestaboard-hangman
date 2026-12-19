@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8FAFB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1F2A26" media="(prefers-color-scheme: dark)">
+<title>Hangman</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F8FAFB;      /* notebook paper */
+    --grid: #D6E4F0;       /* squared grid */
+    --ink: #1B3FA0;        /* ballpoint blue */
+    --pencil: #55524C;     /* pencil */
+    --red: #C8322A;        /* marking red */
+    --mark: #F3E25A;       /* highlighter */
+    --muted: #66707C;
+    --raised: #FFFFFF;
+    --hand: "Kalam", "Comic Neue", cursive;
+    --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+    --cell: 22px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #1F2A26;    /* slate */
+      --grid: #2B3934;
+      --ink: #EEEDE2;      /* chalk */
+      --pencil: #B7C1BA;
+      --red: #F2897C;
+      --mark: #E5D36A;
+      --muted: #93A19A;
+      --raised: #263330;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100dvh;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+    color: var(--pencil);
+    font: 17px/1.45 var(--sans);
+    padding: max(12px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 460px; margin: 0 auto; display: grid; gap: 18px; }
+
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  h1 { font: 700 34px/1 var(--hand); color: var(--ink); margin: 0; }
+  .sync { font-size: 14px; color: var(--muted); flex: 1; text-align: right; }
+  .sync[data-tone="bad"] { color: var(--red); }
+  .icon-btn { background: none; border: 0; color: var(--pencil); padding: 6px; border-radius: 8px; cursor: pointer; }
+  .icon-btn svg { width: 24px; height: 24px; display: block; }
+
+  /* The notebook page: the drawing is the centrepiece */
+  .sheet { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: end; }
+  .gallows { width: 150px; height: 170px; }
+  .gallows path, .gallows circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .gallows .wood { stroke: var(--pencil); stroke-width: 4; }
+  .gallows .body { stroke: var(--ink); stroke-width: 3.5; }
+  .gallows .eyes { stroke: var(--red); stroke-width: 2.5; }
+  .gallows [data-step] { opacity: 0; }
+  .gallows [data-step].on { opacity: 1; }
+  .gallows .on.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .55s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .theme { font: 700 20px/1.2 var(--hand); color: var(--ink); margin: 0 0 6px; }
+  .lives { font: 700 26px/1 var(--hand); color: var(--red); }
+  .wrong { font: 400 24px/1.3 var(--hand); color: var(--red); letter-spacing: .08em; text-decoration: line-through; text-decoration-thickness: 2px; min-height: 1.3em; overflow-wrap: anywhere; }
+
+  .word { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 4px; min-height: 52px; align-items: end; }
+  .slot { width: 24px; text-align: center; font: 700 30px/1.1 var(--hand); color: var(--ink); border-bottom: 3px solid var(--pencil); }
+  .slot.gap { border-bottom-color: transparent; width: 14px; }
+  .slot.revealed-end { color: var(--red); }
+
+  .message { min-height: 1.5em; text-align: center; font: 400 21px/1.35 var(--hand); color: var(--ink); margin: 0; }
+  .message mark { background: linear-gradient(transparent 55%, var(--mark) 55%); color: inherit; padding: 0 .1em; }
+
+  /* Microphone */
+  .voice { display: grid; justify-items: center; gap: 8px; }
+  .mic {
+    width: 112px; height: 112px; border-radius: 50%;
+    border: 3px solid var(--ink); background: var(--raised); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .mic svg { width: 46px; height: 46px; }
+  .mic[aria-pressed="true"] { background: var(--ink); color: var(--paper); animation: listen 1.2s ease-in-out infinite; }
+  @keyframes listen { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--ink) 18%, transparent); } }
+  .heard { font-size: 15px; color: var(--muted); min-height: 1.4em; margin: 0; text-align: center; }
+  .hint { font-size: 14px; color: var(--muted); margin: 0; text-align: center; }
+
+  /* Keyboard */
+  .keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .key {
+    font: 700 22px/1 var(--hand); color: var(--ink); background: var(--raised);
+    border: 1.5px solid var(--grid); border-radius: 6px; padding: 9px 0 7px; cursor: pointer;
+  }
+  .key[data-state="hit"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .key[data-state="miss"] { color: var(--red); text-decoration: line-through; opacity: .7; }
+  .key:disabled { cursor: default; }
+  .key:not([data-state]):disabled { opacity: .4; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn {
+    font: 700 16px/1.2 var(--sans); padding: 13px 14px; border-radius: 10px; cursor: pointer;
+    border: 2px solid var(--ink); background: var(--raised); color: var(--ink);
+  }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.quiet { border-color: transparent; background: transparent; color: var(--muted); grid-column: 1 / -1; font-weight: 400; text-decoration: underline; }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  :focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+
+  /* Sheets (dialogs) */
+  dialog {
+    border: 0; border-radius: 16px 16px 0 0; padding: 20px 18px max(22px, env(safe-area-inset-bottom));
+    width: 100%; max-width: 520px; margin: auto auto 0; background: var(--raised); color: var(--pencil);
+  }
+  dialog::backdrop { background: rgb(0 0 0 / .4); }
+  dialog h2 { font: 700 26px/1.1 var(--hand); color: var(--ink); margin: 0 0 12px; }
+  .big-letter { font: 700 120px/1 var(--hand); color: var(--ink); text-align: center; margin: 4px 0 2px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 55dvh; overflow: auto; }
+  .cats .btn { font-family: var(--hand); font-size: 19px; font-weight: 700; }
+  label { display: grid; gap: 4px; font-size: 15px; margin-bottom: 12px; }
+  input[type="text"], input[type="url"], input[type="password"], input[type="number"] {
+    font: 17px var(--sans); padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--grid);
+    background: var(--paper); color: var(--pencil); width: 100%;
+  }
+  .check { display: flex; gap: 10px; align-items: center; }
+  .note { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+  .result { font-size: 15px; min-height: 1.4em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallows .on.draw { animation: none; stroke-dashoffset: 0; }
+    .mic[aria-pressed="true"] { animation: none; }
+  }
+  .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .lang[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  select {
+    font: 17px var(--sans); padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--grid);
+    background: var(--paper); color: var(--pencil); width: 100%;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 data-i18n="title">Hangman</h1>
+    <p class="sync" id="sync" aria-live="polite"></p>
+    <button class="icon-btn" id="open-settings" data-i18n-aria="settings_aria" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <section class="sheet" data-i18n-aria="game_aria" aria-label="Game">
+    <svg class="gallows" viewBox="0 0 150 170" role="img" aria-labelledby="gallows-title">
+      <title id="gallows-title" data-i18n="gallows_title">Hangman drawing</title>
+      <path class="wood" data-step="1" pathLength="1" d="M8 164 H112"/>
+      <path class="wood" data-step="2" pathLength="1" d="M32 164 V12"/>
+      <path class="wood" data-step="3" pathLength="1" d="M32 12 H104"/>
+      <path class="wood" data-step="4" pathLength="1" d="M104 12 V34"/>
+      <circle class="body" data-step="5" pathLength="1" cx="104" cy="47" r="13"/>
+      <path class="body" data-step="6" pathLength="1" d="M104 60 V108"/>
+      <path class="body" data-step="7" pathLength="1" d="M104 72 L86 94"/>
+      <path class="body" data-step="8" pathLength="1" d="M104 72 L122 94"/>
+      <path class="body" data-step="9" pathLength="1" d="M104 108 L89 138"/>
+      <path class="body" data-step="10" pathLength="1" d="M104 108 L119 138"/>
+      <path class="eyes" id="eyes" d="M97 42 l5 5 m0 -5 l-5 5 M106 42 l5 5 m0 -5 l-5 5" style="opacity:0"/>
+    </svg>
+    <div>
+      <p class="theme" id="theme"></p>
+      <p class="lives" id="lives" data-i18n-aria="lives_aria" aria-label="Lives"></p>
+      <p class="wrong" id="wrong" data-i18n-aria="wrong_aria" aria-label="Wrong letters"></p>
+    </div>
+  </section>
+
+  <div class="word" id="word"></div>
+  <p class="message" id="message" aria-live="polite"></p>
+
+  <section class="voice">
+    <button class="mic" id="mic" aria-pressed="false" data-i18n-aria="mic_aria" aria-label="Say a letter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>
+    </button>
+    <p class="heard" id="heard"></p>
+    <p class="hint" id="mic-hint" data-i18n="mic_hint"></p>
+  </section>
+
+  <section class="keys" id="keys" data-i18n-aria="keys_aria" aria-label="Keyboard"></section>
+
+  <section class="actions">
+    <button class="btn" id="open-solve" data-i18n="solve_btn"></button>
+    <button class="btn primary" id="open-new" data-i18n="new_btn"></button>
+    <button class="btn quiet" id="exit" data-i18n="exit_btn"></button>
+  </section>
+</main>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title" data-i18n="confirm_title"></h2>
+  <p class="big-letter" id="confirm-letter"></p>
+  <div class="row">
+    <button class="btn" id="confirm-no" data-i18n="confirm_no"></button>
+    <button class="btn primary" id="confirm-yes"></button>
+  </div>
+</dialog>
+
+<dialog id="new-dialog" aria-labelledby="new-title">
+  <h2 id="new-title" data-i18n="new_title"></h2>
+  <div class="langs" role="group" data-i18n-aria="lang_label" aria-label="Language">
+    <button class="btn lang" data-lang="pt" aria-pressed="false">Português</button>
+    <button class="btn lang" data-lang="en" aria-pressed="false">English</button>
+  </div>
+  <p class="note" data-i18n="new_note"></p>
+  <div class="cats" id="cats"></div>
+  <div class="row"><button class="btn" id="new-cancel" data-i18n="cancel"></button><button class="btn" id="new-mic" data-i18n="say_theme"></button></div>
+</dialog>
+
+<dialog id="solve-dialog" aria-labelledby="solve-title">
+  <h2 id="solve-title" data-i18n="solve_title"></h2>
+  <p class="note" data-i18n="solve_note"></p>
+  <label><span data-i18n="word_label"></span><input type="text" id="solve-input" autocomplete="off" autocapitalize="characters"></label>
+  <div class="row"><button class="btn" id="solve-cancel" data-i18n="cancel"></button><button class="btn primary" id="solve-send" data-i18n="try"></button></div>
+</dialog>
+
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <h2 id="settings-title" data-i18n="settings_title"></h2>
+  <p class="note" data-i18n="settings_note"></p>
+  <label><span data-i18n="url_label"></span><input type="url" id="cfg-url" placeholder="https://fiestaboard.example.com" inputmode="url" autocomplete="off"></label>
+  <label><span data-i18n="token_label"></span><input type="password" id="cfg-token" autocomplete="off"></label>
+  <label><span data-i18n="board_label"></span><input type="text" id="cfg-board" placeholder="primary" autocomplete="off"></label>
+  <label><span data-i18n="gap_label"></span><input type="number" id="cfg-gap" min="0" max="120" inputmode="numeric"></label>
+  <p class="note" data-i18n="gap_note"></p>
+  <label><span data-i18n="lang_label"></span>
+    <select id="cfg-lang"><option value="pt">Português</option><option value="en">English</option></select>
+  </label>
+  <label class="check"><input type="checkbox" id="cfg-auto"> <span data-i18n="auto_label"></span></label>
+  <p class="result" id="cfg-result" aria-live="polite"></p>
+  <div class="row"><button class="btn" id="cfg-test" data-i18n="test"></button><button class="btn primary" id="cfg-save" data-i18n="save"></button></div>
+</dialog>
+
+<script src="voice.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  var PLUGIN = "vestaboard_hangman";
+  var SPEECH_LANG = { pt: "pt-PT", en: "en-GB" };
+
+  var STRINGS = {
+    en: {
+      title: "Hangman", settings_aria: "Settings", game_aria: "Game", gallows_title: "Hangman drawing",
+      lives_aria: "Lives", wrong_aria: "Wrong letters", keys_aria: "Keyboard", word_aria: "Word: {w}",
+      no_game: "No game yet", start_hint: "Tap New game to start.",
+      mic_aria: "Say a letter", mic_hint: "Say a letter. If it mishears, spell it out: “B for Bravo”.",
+      solve_btn: "Guess the word", new_btn: "New game", exit_btn: "Take the game off the board",
+      confirm_title: "I heard…", confirm_no: "Not that one", confirm_send: "Send {l}",
+      new_title: "Pick a theme", new_note: "You can also say the theme.", cancel: "Cancel", say_theme: "Say the theme",
+      solve_title: "What's the word?", solve_note: "Get it wrong and you lose a life.", word_label: "Word", try: "Try",
+      settings_title: "FiestaBoard connection", settings_note: "Saved on this phone only.",
+      url_label: "FiestaBoard address", token_label: "API token", board_label: "Board",
+      gap_label: "Seconds between board updates",
+      gap_note: "15 if your Vestaboard uses the Cloud API (that's its limit), 0 for the Local API.",
+      lang_label: "Language", auto_label: "Send the letter straight away, without confirming",
+      test: "Test connection", save: "Save",
+      ev_new_game: "New game: {c}. Good luck!", ev_hit_one: "Nice! There's one {l}.", ev_hit_many: "Nice! {l} appears {n} times.",
+      ev_miss: "No {l}.", ev_repeat: "{l} was already called.", ev_word_miss: "That's not the word.",
+      ev_won: "You win! It was {w}.", ev_lost: "Game over. It was {w}.",
+      ev_not_playing: "This game is over. Start a new one.", ev_exit: "The game is off the board.",
+      in_progress: "Game in progress: {c}.", no_game_voice: "No game in progress. Say “new game”.",
+      listening: "Listening…", listening_theme: "Say the theme…", heard: "Heard: “{h}”",
+      not_understood: "Heard “{h}” but couldn't tell the letter. Try spelling it out: “P for Papa”.",
+      unknown_theme: "Didn't recognise the theme “{h}”.",
+      mic_blocked: "The microphone is blocked. Allow it in the site settings.",
+      mic_silence: "Didn't hear anything. Try again.", mic_network: "Speech recognition needs an internet connection.",
+      mic_failed: "Couldn't hear you. Try again.",
+      no_speech_support: "This browser can't recognise speech. On Android, open this page in Chrome. Meanwhile, use the keyboard.",
+      sync_done: "Board updated", sync_sending: "Sending to the board…", sync_in: "On the board in {s} s",
+      err_token: "The token was refused. Check it in settings.",
+      err_missing: "The Hangman plugin isn't installed on that FiestaBoard.",
+      err_offline: "Can't reach FiestaBoard. Check the address.", err_generic: "Something went wrong.",
+      err_unavailable: "Plugin unavailable",
+      testing: "Testing…", test_ok: "Connected. The Hangman plugin is answering.",
+      test_off: "Connected, but the plugin isn't on: {e}", test_off_hint: "turn it on in Integrations.",
+      exit_confirm: "Take the game off the board? The board goes back to its normal schedule."
+    },
+    pt: {
+      title: "Enforcado", settings_aria: "Definições", game_aria: "Jogo", gallows_title: "Boneco do enforcado",
+      lives_aria: "Vidas", wrong_aria: "Letras erradas", keys_aria: "Teclado", word_aria: "Palavra: {w}",
+      no_game: "Ainda sem jogo", start_hint: "Toca em Novo jogo para começar.",
+      mic_aria: "Dizer uma letra", mic_hint: "Diz uma letra. Se ele baralhar, soletra: «B de Braga».",
+      solve_btn: "Adivinhar a palavra", new_btn: "Novo jogo", exit_btn: "Tirar o jogo do board",
+      confirm_title: "Percebi…", confirm_no: "Não era essa", confirm_send: "Enviar {l}",
+      new_title: "Escolhe o tema", new_note: "Também podes dizer o tema ao microfone.", cancel: "Cancelar", say_theme: "Dizer o tema",
+      solve_title: "Qual é a palavra?", solve_note: "Se errares, perdes uma vida.", word_label: "Palavra", try: "Tentar",
+      settings_title: "Ligação ao FiestaBoard", settings_note: "Fica guardado só neste telemóvel.",
+      url_label: "Endereço do FiestaBoard", token_label: "Token de API", board_label: "Board",
+      gap_label: "Segundos entre envios ao board",
+      gap_note: "15 se o Vestaboard está ligado pela cloud API (é o limite dela), 0 se é pela API local.",
+      lang_label: "Língua", auto_label: "Enviar a letra logo, sem confirmar",
+      test: "Testar ligação", save: "Guardar",
+      ev_new_game: "Novo jogo: {c}. Boa sorte!", ev_hit_one: "Boa! Há um {l}.", ev_hit_many: "Boa! Há {n} {l}.",
+      ev_miss: "Não há {l}.", ev_repeat: "O {l} já tinha saído.", ev_word_miss: "Não é essa palavra.",
+      ev_won: "Ganhaste! Era {w}.", ev_lost: "Perdeste. Era {w}.",
+      ev_not_playing: "Este jogo já acabou. Começa um novo.", ev_exit: "O jogo saiu do board.",
+      in_progress: "Jogo em curso: {c}.", no_game_voice: "Não há jogo em curso. Diz «novo jogo».",
+      listening: "A ouvir…", listening_theme: "Diz o tema…", heard: "Ouvi: «{h}»",
+      not_understood: "Ouvi «{h}» mas não percebi a letra. Tenta soletrar: «P de Porto».",
+      unknown_theme: "Não reconheci o tema «{h}».",
+      mic_blocked: "O microfone está bloqueado. Autoriza-o nas definições do site.",
+      mic_silence: "Não ouvi nada. Tenta outra vez.", mic_network: "O reconhecimento de voz precisa de internet.",
+      mic_failed: "Não consegui ouvir. Tenta outra vez.",
+      no_speech_support: "Este browser não reconhece voz. No Android, abre esta página no Chrome. Entretanto, usa o teclado.",
+      sync_done: "Board atualizado", sync_sending: "A enviar para o board…", sync_in: "No board daqui a {s} s",
+      err_token: "O token foi recusado. Confirma-o nas definições.",
+      err_missing: "O plugin Hangman não está instalado nesse FiestaBoard.",
+      err_offline: "Sem ligação ao FiestaBoard. Confirma o endereço.", err_generic: "Algo falhou.",
+      err_unavailable: "Plugin indisponível",
+      testing: "A testar…", test_ok: "Ligação certa. O plugin Hangman responde.",
+      test_off: "Liga, mas o plugin não está ativo: {e}", test_off_hint: "ativa-o em Integrations.",
+      exit_confirm: "Tirar o jogo do board? O board volta à programação normal."
+    }
+  };
+
+  // ── settings ──
+  var cfg = loadCfg();
+  function loadCfg() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem("hangman-cfg") || "{}"); } catch (e) { saved = {}; }
+    var phoneLang = (navigator.language || "en").toLowerCase().indexOf("pt") === 0 ? "pt" : "en";
+    return {
+      url: saved.url || "", token: saved.token || "", board: saved.board || "primary",
+      gap: typeof saved.gap === "number" ? saved.gap : 15, auto: !!saved.auto,
+      lang: saved.lang === "pt" || saved.lang === "en" ? saved.lang : phoneLang
+    };
+  }
+  function saveCfg() {
+    try { localStorage.setItem("hangman-cfg", JSON.stringify(cfg)); } catch (e) { /* no storage */ }
+  }
+
+  // ── language ──
+  var state = null;
+  function lang() {
+    // A running or finished game speaks its own language; otherwise the phone's choice.
+    return state && state.status !== "idle" && STRINGS[state.language] ? state.language : cfg.lang;
+  }
+  function t(key, vars) {
+    var text = (STRINGS[lang()] || STRINGS.en)[key] || STRINGS.en[key] || key;
+    Object.keys(vars || {}).forEach(function (k) { text = text.split("{" + k + "}").join(String(vars[k])); });
+    return text;
+  }
+  var appliedLang = null;
+  function applyLanguage() {
+    var code = lang();
+    if (code === appliedLang) return;
+    appliedLang = code;
+    document.documentElement.lang = code === "pt" ? "pt-PT" : "en";
+    document.title = t("title");
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    if (!Recognition) $("mic-hint").textContent = t("no_speech_support");
+    if (!state || state.status === "idle") { $("theme").textContent = t("no_game"); say(t("start_hint")); }
+  }
+
+  // ── API ──
+  function apiUrl(path) { return cfg.url.replace(/\/+$/, "") + "/api/v1" + path; }
+  function api(path, options) {
+    options = options || {};
+    var headers = { "Content-Type": "application/json" };
+    if (cfg.token) headers.Authorization = "Bearer " + cfg.token;
+    return fetch(apiUrl(path), {
+      method: options.method || "GET", headers: headers,
+      body: options.body ? JSON.stringify(options.body) : undefined
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!res.ok) {
+          var detail = data && (data.detail || data.message);
+          var err = new Error(typeof detail === "string" ? detail : "HTTP " + res.status);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function describe(err) {
+    if (err.status === 401 || err.status === 403) return t("err_token");
+    if (err.status === 404) return t("err_missing");
+    if (err.status === 400) return err.message;
+    if (err instanceof TypeError) return t("err_offline");
+    return err.message || t("err_generic");
+  }
+
+  // ── state ──
+  var lastSeq = null;
+  var drawn = 0;
+
+  function refresh() {
+    if (!cfg.url) return Promise.resolve();
+    return api("/plugins/" + PLUGIN + "/data").then(function (res) {
+      if (!res || !res.available) throw new Error((res && res.error) || t("err_unavailable"));
+      render(res.data);
+    });
+  }
+
+  function act(payload) {
+    if (!cfg.url || !cfg.token) { openSettings(); return Promise.resolve(); }
+    return api("/plugins/" + PLUGIN + "/receive", { method: "POST", body: payload })
+      .then(refresh)
+      .then(function () { pushBoard(); })
+      .catch(function (err) { say(describe(err)); });
+  }
+
+  // ── board: respects the Vestaboard Cloud API send limit ──
+  var lastPush = 0, pushTimer = null, pushTries = 0, countdownTimer = null;
+  function setSync(text, tone) { $("sync").textContent = text; $("sync").dataset.tone = tone || ""; }
+  function pushBoard() {
+    clearTimeout(pushTimer);
+    var wait = Math.max(0, cfg.gap * 1000 - (Date.now() - lastPush));
+    if (wait > 0) { countdown(wait); pushTimer = setTimeout(doPush, wait + 300); }
+    else doPush();
+  }
+  function countdown(ms) {
+    clearInterval(countdownTimer);
+    var until = Date.now() + ms;
+    var tick = function () {
+      var left = Math.ceil((until - Date.now()) / 1000);
+      if (left <= 0) { clearInterval(countdownTimer); setSync(t("sync_sending")); return; }
+      setSync(t("sync_in", { s: left }));
+    };
+    tick();
+    countdownTimer = setInterval(tick, 500);
+  }
+  function doPush() {
+    setSync(t("sync_sending"));
+    api("/boards/" + encodeURIComponent(cfg.board) + "/restore", { method: "POST" })
+      .then(function (res) {
+        lastPush = Date.now();
+        if (res && res.sent === false && pushTries < 4) { retryPush(); return; }
+        pushTries = 0;
+        setSync(t("sync_done"));
+      })
+      .catch(function (err) {
+        if (pushTries < 4) { retryPush(); return; }
+        pushTries = 0;
+        setSync(describe(err), "bad");
+      });
+  }
+  function retryPush() {
+    pushTries += 1;
+    var wait = Math.max(5000, cfg.gap * 1000);
+    countdown(wait);
+    pushTimer = setTimeout(doPush, wait);
+  }
+
+  // ── drawing ──
+  function render(data) {
+    state = data;
+    applyLanguage();
+    var playing = data.status === "playing";
+    var finished = data.status === "won" || data.status === "lost";
+
+    $("theme").textContent = data.status === "idle" ? t("no_game") : data.theme_label;
+    $("lives").textContent = data.status === "idle" ? "" : "♥ " + data.lives;
+    $("wrong").textContent = data.wrong_letters || "";
+
+    var word = $("word");
+    word.textContent = "";
+    (data.cells || []).forEach(function (c) {
+      var slot = document.createElement("span");
+      slot.className = "slot";
+      if (c === " ") { slot.classList.add("gap"); }
+      else if (c === "-") { slot.textContent = "-"; slot.style.borderBottomColor = "transparent"; }
+      else if (c) { slot.textContent = c; if (finished && data.guessed.indexOf(c) === -1) slot.classList.add("revealed-end"); }
+      word.appendChild(slot);
+    });
+    word.setAttribute("aria-label", t("word_aria", { w: data.masked || "" }));
+
+    var step = data.drawing_step || 0;
+    var animate = step > drawn;
+    document.querySelectorAll(".gallows [data-step]").forEach(function (el) {
+      var n = Number(el.dataset.step);
+      var on = n <= step;
+      el.classList.toggle("on", on);
+      el.classList.toggle("draw", on && animate && n > drawn);
+    });
+    drawn = step;
+    $("eyes").style.opacity = data.status === "lost" ? "1" : "0";
+
+    var guessed = data.guessed || [];
+    var wrong = (data.wrong_letters || "").split("");
+    document.querySelectorAll(".key").forEach(function (key) {
+      var l = key.dataset.letter;
+      if (wrong.indexOf(l) !== -1) key.dataset.state = "miss";
+      else if (guessed.indexOf(l) !== -1) key.dataset.state = "hit";
+      else delete key.dataset.state;
+      key.disabled = !playing || guessed.indexOf(l) !== -1;
+    });
+    $("open-solve").disabled = !playing;
+    $("exit").disabled = !data.on_board;
+
+    announce(data);
+  }
+
+  function announce(data) {
+    var ev = data.event || {};
+    if (lastSeq === null) { lastSeq = ev.seq; openingMessage(data); return; }
+    if (ev.seq === lastSeq) return;
+    lastSeq = ev.seq;
+    var key = {
+      new_game: "ev_new_game", miss: "ev_miss", repeat: "ev_repeat", word_miss: "ev_word_miss",
+      won: "ev_won", lost: "ev_lost", not_playing: "ev_not_playing", exit: "ev_exit",
+      hit: ev.count > 1 ? "ev_hit_many" : "ev_hit_one"
+    }[ev.type];
+    if (!key) return;
+    var vars = { c: data.theme_label, l: ev.letter, n: ev.count, w: data.word_label };
+    say(t(key, vars), ev.type === "won" || ev.type === "lost" ? data.word_label : null);
+  }
+  function openingMessage(data) {
+    var vars = { c: data.theme_label, w: data.word_label };
+    if (data.status === "playing") say(t("in_progress", vars));
+    else if (data.status === "won") say(t("ev_won", vars), data.word_label);
+    else if (data.status === "lost") say(t("ev_lost", vars), data.word_label);
+    else say(t("start_hint"));
+  }
+  function say(text, highlight) {
+    var el = $("message");
+    el.textContent = "";
+    if (highlight && text.indexOf(highlight) !== -1) {
+      var i = text.indexOf(highlight);
+      el.append(text.slice(0, i));
+      var m = document.createElement("mark");
+      m.textContent = highlight;
+      el.append(m, text.slice(i + highlight.length));
+    } else {
+      el.textContent = text;
+    }
+  }
+
+  // ── keyboard ──
+  LETTERS.forEach(function (l) {
+    var b = document.createElement("button");
+    b.className = "key"; b.dataset.letter = l; b.textContent = l; b.disabled = true;
+    b.addEventListener("click", function () { guess(l); });
+    $("keys").appendChild(b);
+  });
+  function guess(letter) { act({ action: "guess", letter: letter }); }
+
+  // ── voice ──
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var listeningFor = null;
+  var pickerLang = cfg.lang;
+  if (!Recognition) {
+    $("mic").disabled = true;
+    $("new-mic").hidden = true;
+  }
+  function listen(purpose) {
+    if (!Recognition) return;
+    var code = purpose === "category" ? pickerLang : lang();
+    var rec = new Recognition();
+    rec.lang = SPEECH_LANG[code];
+    rec.interimResults = false;
+    rec.continuous = false;
+    rec.maxAlternatives = 5;
+    listeningFor = purpose;
+    $("mic").setAttribute("aria-pressed", "true");
+    $("heard").textContent = purpose === "category" ? t("listening_theme") : t("listening");
+    rec.onresult = function (e) {
+      var alts = Array.prototype.map.call(e.results[0], function (r) { return r.transcript; });
+      $("heard").textContent = t("heard", { h: alts[0] });
+      if (listeningFor === "category") onCategoryVoice(alts); else onVoice(alts);
+    };
+    rec.onerror = function (e) {
+      var key = { "not-allowed": "mic_blocked", "no-speech": "mic_silence", "network": "mic_network" }[e.error];
+      $("heard").textContent = t(key || "mic_failed");
+    };
+    rec.onend = function () { $("mic").setAttribute("aria-pressed", "false"); };
+    try { rec.start(); } catch (e) { $("mic").setAttribute("aria-pressed", "false"); }
+  }
+  $("mic").addEventListener("click", function () { listen("move"); });
+
+  function categoriesFor(code) {
+    return (state && state.categories && state.categories[code]) || [];
+  }
+  function onVoice(alts) {
+    var code = lang();
+    var r = HangmanVoice.interpret(alts, categoriesFor(code), code);
+    if (r.type === "letter") {
+      if (!state || state.status !== "playing") { say(t("no_game_voice")); return; }
+      if (cfg.auto) guess(r.letter); else askConfirm(r.letter);
+    } else if (r.type === "new") {
+      if (r.category) act({ action: "new_game", category: r.category, language: code });
+      else openNew();
+    } else if (r.type === "solve") {
+      $("solve-input").value = r.word.toUpperCase();
+      $("solve-dialog").showModal();
+    } else if (r.type === "exit") {
+      exitGame();
+    } else {
+      $("heard").textContent = t("not_understood", { h: r.heard });
+    }
+  }
+  function onCategoryVoice(alts) {
+    var id = HangmanVoice.interpretCategory(alts, categoriesFor(pickerLang), pickerLang);
+    if (id) { $("new-dialog").close(); act({ action: "new_game", category: id, language: pickerLang }); }
+    else $("heard").textContent = t("unknown_theme", { h: alts[0] });
+  }
+
+  // ── confirm ──
+  var pending = null;
+  function askConfirm(letter) {
+    pending = letter;
+    $("confirm-letter").textContent = letter;
+    $("confirm-yes").textContent = t("confirm_send", { l: letter });
+    $("confirm-dialog").showModal();
+  }
+  $("confirm-yes").addEventListener("click", function () { $("confirm-dialog").close(); if (pending) guess(pending); pending = null; });
+  $("confirm-no").addEventListener("click", function () { $("confirm-dialog").close(); pending = null; listen("move"); });
+
+  // ── new game ──
+  function fillCategories() {
+    var box = $("cats");
+    box.textContent = "";
+    var cats = categoriesFor(pickerLang);
+    if (!cats.length) cats = [{ id: "random", label: pickerLang === "pt" ? "Aleatório" : "Random" }];
+    cats.forEach(function (c) {
+      var b = document.createElement("button");
+      b.className = "btn"; b.textContent = c.label;
+      b.addEventListener("click", function () {
+        $("new-dialog").close();
+        act({ action: "new_game", category: c.id, language: pickerLang });
+      });
+      box.appendChild(b);
+    });
+    document.querySelectorAll(".lang").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.lang === pickerLang ? "true" : "false");
+    });
+  }
+  function openNew() {
+    pickerLang = cfg.lang;
+    fillCategories();
+    $("new-dialog").showModal();
+  }
+  document.querySelectorAll(".lang").forEach(function (b) {
+    b.addEventListener("click", function () {
+      pickerLang = b.dataset.lang;
+      cfg.lang = pickerLang; saveCfg();
+      fillCategories();
+    });
+  });
+  $("open-new").addEventListener("click", openNew);
+  $("new-cancel").addEventListener("click", function () { $("new-dialog").close(); });
+  $("new-mic").addEventListener("click", function () { listen("category"); });
+
+  // ── guess the word ──
+  $("open-solve").addEventListener("click", function () { $("solve-input").value = ""; $("solve-dialog").showModal(); $("solve-input").focus(); });
+  $("solve-cancel").addEventListener("click", function () { $("solve-dialog").close(); });
+  $("solve-send").addEventListener("click", function () {
+    var word = $("solve-input").value.trim();
+    if (!word) return;
+    $("solve-dialog").close();
+    act({ action: "solve", word: word });
+  });
+
+  // ── take off the board ──
+  function exitGame() {
+    if (!window.confirm(t("exit_confirm"))) return;
+    lastPush = 0;
+    act({ action: "exit" });
+  }
+  $("exit").addEventListener("click", exitGame);
+
+  // ── settings ──
+  function openSettings() {
+    $("cfg-url").value = cfg.url; $("cfg-token").value = cfg.token;
+    $("cfg-board").value = cfg.board; $("cfg-gap").value = cfg.gap; $("cfg-auto").checked = cfg.auto;
+    $("cfg-lang").value = cfg.lang;
+    $("cfg-result").textContent = "";
+    $("settings-dialog").showModal();
+  }
+  function readSettings() {
+    cfg.url = $("cfg-url").value.trim().replace(/\/+$/, "").replace(/\/api$/, "");
+    cfg.token = $("cfg-token").value.trim();
+    cfg.board = $("cfg-board").value.trim() || "primary";
+    var gap = parseInt($("cfg-gap").value, 10);
+    cfg.gap = isNaN(gap) ? 15 : Math.max(0, Math.min(120, gap));
+    cfg.auto = $("cfg-auto").checked;
+    cfg.lang = $("cfg-lang").value === "pt" ? "pt" : "en";
+  }
+  $("cfg-lang").addEventListener("change", function () { readSettings(); appliedLang = null; applyLanguage(); });
+  $("open-settings").addEventListener("click", openSettings);
+  $("cfg-test").addEventListener("click", function () {
+    readSettings();
+    $("cfg-result").textContent = t("testing");
+    api("/plugins/" + PLUGIN + "/data")
+      .then(function (res) {
+        $("cfg-result").textContent = res && res.available
+          ? t("test_ok")
+          : t("test_off", { e: (res && res.error) || t("test_off_hint") });
+      })
+      .catch(function (err) { $("cfg-result").textContent = describe(err); });
+  });
+  $("cfg-save").addEventListener("click", function () {
+    readSettings(); saveCfg(); $("settings-dialog").close();
+    appliedLang = null; applyLanguage();
+    refresh().catch(function (err) { say(describe(err)); });
+  });
+
+  // ── start ──
+  function wakeLock() {
+    if ("wakeLock" in navigator) navigator.wakeLock.request("screen").catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") { wakeLock(); refresh().catch(function () {}); }
+  });
+  setInterval(function () {
+    if (document.visibilityState === "visible") refresh().catch(function () {});
+  }, 8000);
+
+  applyLanguage();
+  if (!cfg.url || !cfg.token) openSettings();
+  else { wakeLock(); refresh().catch(function (err) { say(describe(err)); }); }
+})();
+</script>
+</body>
+</html>

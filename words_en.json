@@ -1,0 +1,50 @@
+{
+  "countries": {
+    "label": "Countries",
+    "words": ["Portugal", "Spain", "France", "Italy", "Germany", "United Kingdom", "Ireland", "Scotland", "Belgium", "Netherlands", "Switzerland", "Austria", "Poland", "Greece", "Turkey", "Ukraine", "Sweden", "Norway", "Finland", "Denmark", "Iceland", "Brazil", "Argentina", "Mexico", "Canada", "Chile", "Peru", "Colombia", "Venezuela", "Uruguay", "Paraguay", "Bolivia", "Ecuador", "Cuba", "Angola", "Mozambique", "Cape Verde", "Morocco", "Egypt", "South Africa", "Nigeria", "Kenya", "Ethiopia", "Japan", "China", "India", "South Korea", "Thailand", "Vietnam", "Indonesia", "Philippines", "Australia", "New Zealand", "Israel", "Iran", "Iraq", "Saudi Arabia", "United States", "Croatia", "Serbia", "Romania", "Hungary", "Czechia", "Slovenia", "Luxembourg", "Malta", "Cyprus", "Andorra", "Monaco"]
+  },
+  "capitals": {
+    "label": "Capitals",
+    "words": ["Lisbon", "Madrid", "Paris", "Rome", "Berlin", "London", "Dublin", "Brussels", "Amsterdam", "Bern", "Vienna", "Warsaw", "Athens", "Ankara", "Stockholm", "Oslo", "Helsinki", "Copenhagen", "Reykjavik", "Brasilia", "Buenos Aires", "Ottawa", "Santiago", "Lima", "Bogota", "Caracas", "Montevideo", "Luanda", "Maputo", "Rabat", "Cairo", "Nairobi", "Tokyo", "Beijing", "New Delhi", "Seoul", "Bangkok", "Hanoi", "Jakarta", "Manila", "Canberra", "Wellington", "Tehran", "Baghdad", "Riyadh", "Washington", "Zagreb", "Belgrade", "Bucharest", "Budapest", "Prague", "Ljubljana", "Valletta", "Nicosia", "Dakar", "Algiers", "Tunis"]
+  },
+  "cities": {
+    "label": "Cities",
+    "words": ["New York", "Los Angeles", "Chicago", "San Francisco", "Las Vegas", "Miami", "Boston", "Seattle", "Toronto", "Vancouver", "Montreal", "Rio de Janeiro", "Sao Paulo", "Barcelona", "Seville", "Porto", "Milan", "Venice", "Florence", "Naples", "Munich", "Hamburg", "Frankfurt", "Manchester", "Liverpool", "Edinburgh", "Glasgow", "Marseille", "Lyon", "Nice", "Geneva", "Zurich", "Istanbul", "Dubai", "Singapore", "Hong Kong", "Shanghai", "Osaka", "Kyoto", "Sydney", "Melbourne", "Cape Town", "Marrakesh", "Havana", "Mumbai"]
+  },
+  "animals": {
+    "label": "Animals",
+    "words": ["Dog", "Cat", "Horse", "Cow", "Pig", "Sheep", "Goat", "Chicken", "Duck", "Rabbit", "Lion", "Tiger", "Elephant", "Giraffe", "Zebra", "Rhinoceros", "Hippopotamus", "Crocodile", "Alligator", "Snake", "Turtle", "Dolphin", "Whale", "Shark", "Octopus", "Squid", "Crab", "Lobster", "Penguin", "Eagle", "Owl", "Parrot", "Flamingo", "Kangaroo", "Koala", "Panda", "Bear", "Wolf", "Fox", "Squirrel", "Hedgehog", "Bat", "Camel", "Cheetah", "Leopard", "Gorilla", "Chimpanzee", "Monkey", "Butterfly", "Bee", "Ant", "Spider", "Snail", "Chameleon", "Ostrich", "Peacock", "Stork", "Iberian Lynx"]
+  },
+  "fruit": {
+    "label": "Fruit",
+    "words": ["Apple", "Pear", "Banana", "Orange", "Lemon", "Tangerine", "Grape", "Strawberry", "Cherry", "Peach", "Apricot", "Plum", "Fig", "Watermelon", "Melon", "Pineapple", "Mango", "Papaya", "Kiwi", "Raspberry", "Blueberry", "Blackberry", "Pomegranate", "Persimmon", "Passion Fruit", "Guava", "Coconut", "Avocado", "Quince", "Lime", "Grapefruit", "Lychee", "Star Fruit", "Cranberry", "Nectarine"]
+  },
+  "food": {
+    "label": "Food",
+    "words": ["Pizza", "Lasagne", "Spaghetti", "Risotto", "Burger", "Hot Dog", "Sandwich", "Pancakes", "Waffles", "Omelette", "Fish and Chips", "Roast Chicken", "Meatballs", "Sushi", "Ramen", "Dumplings", "Curry", "Paella", "Tacos", "Burrito", "Nachos", "Croissant", "Baguette", "Cheesecake", "Brownie", "Doughnut", "Muffin", "Ice Cream", "Apple Pie", "Porridge", "Lentil Soup", "Salad", "Hummus", "Falafel", "Kebab", "Couscous", "Custard Tart"]
+  },
+  "jobs": {
+    "label": "Jobs",
+    "words": ["Doctor", "Nurse", "Teacher", "Lawyer", "Engineer", "Architect", "Firefighter", "Police Officer", "Postman", "Baker", "Chef", "Cook", "Plumber", "Electrician", "Carpenter", "Builder", "Painter", "Gardener", "Farmer", "Fisherman", "Pilot", "Driver", "Mechanic", "Hairdresser", "Dentist", "Pharmacist", "Vet", "Journalist", "Photographer", "Actor", "Musician", "Astronaut", "Scientist", "Programmer", "Accountant", "Librarian", "Shoemaker", "Tailor", "Butcher", "Barber", "Judge", "Soldier", "Sailor"]
+  },
+  "sports": {
+    "label": "Sports",
+    "words": ["Football", "Basketball", "Handball", "Volleyball", "Tennis", "Padel", "Golf", "Rugby", "Swimming", "Athletics", "Cycling", "Surfing", "Karate", "Judo", "Boxing", "Fencing", "Gymnastics", "Hockey", "Badminton", "Squash", "Chess", "Triathlon", "Marathon", "Rowing", "Canoeing", "Sailing", "Skiing", "Snowboarding", "Climbing", "Skateboarding", "Bowling", "Snooker", "Darts", "Ice Skating", "Paragliding", "Taekwondo", "Water Polo", "Cricket", "Baseball"]
+  },
+  "instruments": {
+    "label": "Instruments",
+    "words": ["Guitar", "Violin", "Cello", "Double Bass", "Piano", "Organ", "Drums", "Flute", "Clarinet", "Saxophone", "Trumpet", "Trombone", "Tuba", "Harp", "Accordion", "Mandolin", "Banjo", "Ukulele", "Harmonica", "Xylophone", "Tambourine", "Triangle", "Castanets", "Bagpipes", "Oboe", "Bassoon", "Synthesizer", "Bass Drum", "Viola", "French Horn", "Recorder"]
+  },
+  "colours": {
+    "label": "Colours",
+    "words": ["Red", "Blue", "Yellow", "Green", "Orange", "Purple", "Pink", "Black", "White", "Grey", "Brown", "Beige", "Gold", "Silver", "Turquoise", "Violet", "Lilac", "Magenta", "Cyan", "Coral", "Salmon", "Indigo", "Ochre", "Crimson", "Emerald", "Ivory", "Cream", "Caramel", "Lavender", "Navy Blue", "Maroon", "Olive"]
+  },
+  "movies": {
+    "label": "Movies",
+    "words": ["The Godfather", "The Lion King", "Titanic", "Gladiator", "The Matrix", "Avatar", "Shrek", "Rocky", "Jaws", "Psycho", "Alien", "Frozen", "Cars", "Coco", "Interstellar", "Joker", "Barbie", "Oppenheimer", "Casablanca", "Vertigo", "Bambi", "Dumbo", "Aladdin", "Mulan", "Pinocchio", "Cinderella", "Snow White", "Toy Story", "Madagascar", "Kung Fu Panda", "Star Wars", "Jurassic Park", "Harry Potter", "Forrest Gump", "Indiana Jones", "Godzilla", "King Kong", "Robocop", "Top Gun", "Grease", "Inception", "Up"]
+  },
+  "human_body": {
+    "label": "Human body",
+    "words": ["Heart", "Lung", "Liver", "Stomach", "Brain", "Kidney", "Pancreas", "Spleen", "Bladder", "Oesophagus", "Trachea", "Larynx", "Pharynx", "Duodenum", "Intestine", "Gallbladder", "Appendix", "Tonsil", "Skull", "Jaw", "Collarbone", "Shoulder Blade", "Sternum", "Rib", "Vertebra", "Femur", "Humerus", "Radius", "Ulna", "Tibia", "Fibula", "Kneecap", "Tendon", "Cartilage", "Cornea", "Retina", "Iris", "Eardrum"]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "paises": {
+    "label": "Países",
+    "words": ["Portugal", "Espanha", "França", "Itália", "Alemanha", "Reino Unido", "Irlanda", "Escócia", "Bélgica", "Países Baixos", "Suíça", "Áustria", "Polónia", "Grécia", "Turquia", "Rússia", "Ucrânia", "Suécia", "Noruega", "Finlândia", "Dinamarca", "Islândia", "Brasil", "Argentina", "México", "Canadá", "Chile", "Peru", "Colômbia", "Venezuela", "Uruguai", "Paraguai", "Bolívia", "Equador", "Cuba", "Angola", "Moçambique", "Cabo Verde", "Guiné-Bissau", "Timor-Leste", "Marrocos", "Egito", "África do Sul", "Nigéria", "Quénia", "Etiópia", "Japão", "China", "Índia", "Coreia do Sul", "Tailândia", "Vietname", "Indonésia", "Filipinas", "Austrália", "Nova Zelândia", "Israel", "Irão", "Iraque", "Arábia Saudita", "Estados Unidos", "Croácia", "Sérvia", "Roménia", "Hungria", "Chéquia", "Eslovénia", "Luxemburgo", "Malta", "Chipre", "Andorra", "Mónaco"]
+  },
+  "capitais": {
+    "label": "Capitais",
+    "words": ["Lisboa", "Madrid", "Paris", "Roma", "Berlim", "Londres", "Dublim", "Bruxelas", "Amesterdão", "Berna", "Viena", "Varsóvia", "Atenas", "Ancara", "Moscovo", "Estocolmo", "Oslo", "Helsínquia", "Copenhaga", "Reiquiavique", "Brasília", "Buenos Aires", "Otava", "Santiago", "Lima", "Bogotá", "Caracas", "Montevideu", "Luanda", "Maputo", "Praia", "Bissau", "Díli", "Rabat", "Cairo", "Nairobi", "Tóquio", "Pequim", "Nova Deli", "Seul", "Banguecoque", "Hanói", "Jacarta", "Manila", "Camberra", "Wellington", "Teerão", "Bagdade", "Riade", "Washington", "Zagreb", "Belgrado", "Bucareste", "Budapeste", "Praga", "Liubliana", "Valeta", "Nicósia", "Dacar", "Argel", "Tunes"]
+  },
+  "cidades_pt": {
+    "label": "Cidades PT",
+    "words": ["Porto", "Braga", "Coimbra", "Aveiro", "Faro", "Évora", "Beja", "Setúbal", "Leiria", "Viseu", "Guarda", "Bragança", "Vila Real", "Castelo Branco", "Portalegre", "Santarém", "Guimarães", "Funchal", "Ponta Delgada", "Tavira", "Lagos", "Portimão", "Cascais", "Sintra", "Óbidos", "Nazaré", "Peniche", "Tomar", "Fátima", "Espinho", "Ovar", "Barcelos", "Chaves", "Lamego", "Elvas", "Estremoz", "Sines", "Olhão", "Loulé", "Almada", "Amadora", "Oeiras", "Odivelas", "Matosinhos", "Maia", "Covilhã", "Figueira da Foz"]
+  },
+  "animais": {
+    "label": "Animais",
+    "words": ["Cão", "Gato", "Cavalo", "Vaca", "Porco", "Ovelha", "Cabra", "Galinha", "Pato", "Coelho", "Leão", "Tigre", "Elefante", "Girafa", "Zebra", "Rinoceronte", "Hipopótamo", "Crocodilo", "Jacaré", "Serpente", "Tartaruga", "Golfinho", "Baleia", "Tubarão", "Polvo", "Lula", "Caranguejo", "Lagosta", "Pinguim", "Águia", "Coruja", "Papagaio", "Flamingo", "Canguru", "Coala", "Panda", "Urso", "Lobo", "Raposa", "Esquilo", "Ouriço", "Morcego", "Camelo", "Dromedário", "Chita", "Leopardo", "Gorila", "Chimpanzé", "Macaco", "Borboleta", "Abelha", "Formiga", "Aranha", "Caracol", "Camaleão", "Avestruz", "Pavão", "Cegonha", "Lince Ibérico"]
+  },
+  "frutas": {
+    "label": "Frutas",
+    "words": ["Maçã", "Pera", "Banana", "Laranja", "Limão", "Tangerina", "Uva", "Morango", "Cereja", "Pêssego", "Alperce", "Ameixa", "Figo", "Melancia", "Melão", "Ananás", "Manga", "Papaia", "Kiwi", "Framboesa", "Mirtilo", "Amora", "Romã", "Dióspiro", "Maracujá", "Goiaba", "Coco", "Abacate", "Nêspera", "Marmelo", "Lima", "Toranja", "Lichia", "Carambola"]
+  },
+  "comida_pt": {
+    "label": "Comida PT",
+    "words": ["Bacalhau", "Francesinha", "Caldo Verde", "Pastel de Nata", "Alheira", "Chouriço", "Feijoada", "Cozido", "Bifana", "Prego", "Sardinhas", "Arroz Doce", "Leitão", "Cataplana", "Açorda", "Bola de Berlim", "Migas", "Tripas", "Sarrabulho", "Cabrito", "Bolo Rei", "Queijada", "Travesseiro", "Pão de Ló", "Ovos Moles", "Filhós", "Sonhos", "Rabanadas", "Bacalhau à Brás", "Chanfana", "Moelas", "Pica-Pau", "Caldeirada", "Amêijoas", "Percebes", "Queijo da Serra"]
+  },
+  "profissoes": {
+    "label": "Profissões",
+    "words": ["Médico", "Enfermeiro", "Professor", "Advogado", "Engenheiro", "Arquiteto", "Bombeiro", "Polícia", "Carteiro", "Padeiro", "Pasteleiro", "Cozinheiro", "Canalizador", "Eletricista", "Carpinteiro", "Pedreiro", "Pintor", "Jardineiro", "Agricultor", "Pescador", "Piloto", "Motorista", "Mecânico", "Cabeleireiro", "Dentista", "Farmacêutico", "Veterinário", "Jornalista", "Fotógrafo", "Ator", "Músico", "Astronauta", "Cientista", "Programador", "Contabilista", "Bibliotecário", "Sapateiro", "Alfaiate", "Talhante", "Peixeiro", "Barbeiro", "Juiz", "Soldado", "Marinheiro"]
+  },
+  "desportos": {
+    "label": "Desportos",
+    "words": ["Futebol", "Basquetebol", "Andebol", "Voleibol", "Ténis", "Padel", "Golfe", "Râguebi", "Natação", "Atletismo", "Ciclismo", "Surf", "Bodyboard", "Karaté", "Judo", "Boxe", "Esgrima", "Ginástica", "Hóquei", "Badminton", "Squash", "Xadrez", "Triatlo", "Maratona", "Remo", "Canoagem", "Vela", "Esqui", "Snowboard", "Escalada", "Skate", "Bowling", "Bilhar", "Dardos", "Patinagem", "Parapente", "Taekwondo", "Polo Aquático", "Futsal"]
+  },
+  "instrumentos": {
+    "label": "Instrumentos",
+    "words": ["Guitarra", "Violino", "Violoncelo", "Contrabaixo", "Piano", "Órgão", "Bateria", "Flauta", "Clarinete", "Saxofone", "Trompete", "Trombone", "Tuba", "Harpa", "Acordeão", "Cavaquinho", "Bandolim", "Banjo", "Ukulele", "Harmónica", "Xilofone", "Tambor", "Pandeireta", "Triângulo", "Castanholas", "Gaita de Foles", "Oboé", "Fagote", "Sintetizador", "Bombo", "Viola"]
+  },
+  "cores": {
+    "label": "Cores",
+    "words": ["Vermelho", "Azul", "Amarelo", "Verde", "Laranja", "Roxo", "Rosa", "Preto", "Branco", "Cinzento", "Castanho", "Bege", "Dourado", "Prateado", "Turquesa", "Violeta", "Lilás", "Magenta", "Ciano", "Coral", "Salmão", "Índigo", "Ocre", "Carmim", "Esmeralda", "Marfim", "Creme", "Caramelo", "Lavanda", "Azul Marinho"]
+  },
+  "filmes": {
+    "label": "Filmes",
+    "words": ["O Padrinho", "O Rei Leão", "Titanic", "Gladiador", "Matrix", "Avatar", "Shrek", "Rocky", "Tubarão", "Psico", "Alien", "Frozen", "Carros", "Coco", "Interstellar", "Joker", "Barbie", "Oppenheimer", "Casablanca", "Vertigo", "Bambi", "Dumbo", "Aladino", "Mulan", "Pinóquio", "Cinderela", "Branca de Neve", "Toy Story", "Madagáscar", "Kung Fu Panda", "Star Wars", "Jurassic Park", "Harry Potter", "Forrest Gump", "Indiana Jones", "Godzilla", "King Kong", "Robocop", "Top Gun", "Grease"]
+  },
+  "corpo_humano": {
+    "label": "Corpo humano",
+    "words": ["Coração", "Pulmão", "Fígado", "Estômago", "Cérebro", "Rim", "Pâncreas", "Baço", "Bexiga", "Esófago", "Traqueia", "Laringe", "Faringe", "Duodeno", "Intestino", "Vesícula", "Apêndice", "Amígdala", "Crânio", "Mandíbula", "Clavícula", "Omoplata", "Esterno", "Costela", "Vértebra", "Fémur", "Úmero", "Rádio", "Cúbito", "Tíbia", "Perónio", "Rótula", "Tendão", "Cartilagem", "Córnea", "Retina", "Íris", "Tímpano"]
+  }
+}
