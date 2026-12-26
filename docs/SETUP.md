@@ -25,7 +25,7 @@ The plugin puts a game of hangman on your board and your phone becomes the remot
    - Language: the one you'll usually play in
    - Tap **Test connection**, then **Save**.
 5. **Add it to your home screen (optional).** Chrome menu → Add to home screen.
-6. **Play.** New game → pick the language and a theme → tap the microphone and say a letter. To take the game off the board and go back to the normal schedule: **Take the game off the board**.
+6. **Play.** New game → pick the language and a theme → tap the microphone and say a letter. To take the game off the board and go back to the normal schedule: **Take off board**.
 
 ## Template Variables
 
@@ -67,6 +67,7 @@ The phone listens in the language of the game in play.
 - **“The token was refused.”** The token in Settings → AI changed or was rotated. Copy the current one into the phone's settings.
 - **“The Hangman plugin isn't installed on that FiestaBoard.”** Check that the plugin shows up and is on in Integrations.
 - **“Can't reach FiestaBoard.”** Check the address (with `https://`, without `/api`). The page only talks to HTTPS addresses.
+- **“Board is paused.”** FiestaBoard writes nothing to a paused board. Open Displays and tap **Resume**.
 - **The board is slow to change.** The Vestaboard Cloud API takes one update every 15 seconds. The phone shows a countdown and sends the latest move by itself.
 - **The game doesn't show on the board.** If you changed page by hand in FiestaBoard, FiestaBoard respects that and won't show that game again. Start a new game to put it back.
 - **The microphone does nothing.** Open the page in Chrome and allow the microphone for the site. Speech recognition needs an internet connection.

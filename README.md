@@ -73,6 +73,7 @@ The plugin draws the board by itself through its trigger. The variables are ther
 - 12 themes in English (countries, capitals, cities, animals, fruit, food, jobs, sports, instruments, colours, movies, human body) and 12 in European Portuguese, plus your own
 - Language chosen per game from the phone
 - No repeated words until a theme runs out
+- The remote shows a live copy of the board, flap by flap: the game while one is on, or whatever the board is showing otherwise
 - Voice remote that understands letter names (“bee”, “aitch” / «bê», «agá»), “letter P”, spelling out (“B for Bravo” / «B de Braga»), “the word is…”, “new game animals” and “quit game”
 - Confirms each letter before sending (can be turned off), with an on-screen keyboard as a fallback
 - The result stays on the board until a new game starts or someone takes it off
@@ -82,6 +83,7 @@ The plugin draws the board by itself through its trigger. The variables are ther
 ### Development
 
 - Plugin tests (they run against FiestaBoard's real `src`): `python scripts/run_plugin_tests.py --plugin=vestaboard_hangman` in a FiestaBoard checkout, or `PYTHONPATH=/path/to/FiestaBoard pytest tests` in this folder.
+- The remote uses the Archivo typeface (SIL Open Font License, `remote/archivo-LICENSE.txt`).
 - Speech interpretation tests: `node remote/voice.test.js`.
 
 ## Author

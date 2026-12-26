@@ -3,153 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F8FAFB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1F2A26" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#26282B">
 <title>Hangman</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: "Archivo"; src: url("archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   :root {
-    --paper: #F8FAFB;      /* notebook paper */
-    --grid: #D6E4F0;       /* squared grid */
-    --ink: #1B3FA0;        /* ballpoint blue */
-    --pencil: #55524C;     /* pencil */
-    --red: #C8322A;        /* marking red */
-    --mark: #F3E25A;       /* highlighter */
-    --muted: #66707C;
-    --raised: #FFFFFF;
-    --hand: "Kalam", "Comic Neue", cursive;
-    --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
-    --cell: 22px;
-    color-scheme: light;
+    --room: #26282B;       /* the wall behind the board */
+    --bezel: #101112;      /* board frame */
+    --flap: #242629;       /* a black flap */
+    --flap-low: #1C1E20;   /* its lower half, slightly in shade */
+    --slot: #050505;       /* the gap between flaps */
+    --letter: #F4F2EC;
+    --muted: #A9ADB2;
+    --red: #DA291C; --orange: #FF7500; --yellow: #FFB81C;
+    --green: #009A44; --blue: #0084D5; --violet: #702F8A;
+    --red-text: #FF8073;
+    --font: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color-scheme: dark;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #1F2A26;    /* slate */
-      --grid: #2B3934;
-      --ink: #EEEDE2;      /* chalk */
-      --pencil: #B7C1BA;
-      --red: #F2897C;
-      --mark: #E5D36A;
-      --muted: #93A19A;
-      --raised: #263330;
-      color-scheme: dark;
-    }
-  }
-
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    min-height: 100dvh;
-    background-color: var(--paper);
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: var(--cell) var(--cell);
-    color: var(--pencil);
-    font: 17px/1.45 var(--sans);
-    padding: max(12px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
-  }
-  main { max-width: 460px; margin: 0 auto; display: grid; gap: 18px; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--room); color: var(--letter); font: 16px/1.35 var(--font); overscroll-behavior: none; }
+  button { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  p { margin: 0; }
 
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  h1 { font: 700 34px/1 var(--hand); color: var(--ink); margin: 0; }
-  .sync { font-size: 14px; color: var(--muted); flex: 1; text-align: right; }
-  .sync[data-tone="bad"] { color: var(--red); }
-  .icon-btn { background: none; border: 0; color: var(--pencil); padding: 6px; border-radius: 8px; cursor: pointer; }
+  /* One screen, no scrolling: the middle row takes whatever height is left */
+  main {
+    height: 100dvh; min-height: 440px; max-width: 480px; margin: 0 auto;
+    padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+    display: grid; gap: 8px;
+    grid-template: "head" auto "board" auto "msg" auto "mid" minmax(0, 1fr) "keys" auto "acts" auto / minmax(0, 1fr);
+  }
+  header { grid-area: head; display: flex; align-items: center; gap: 10px; }
+  h1 { font-size: 20px; font-weight: 700; line-height: 1; margin: 0; }
+  .sync { flex: 1; text-align: right; font-size: 14px; line-height: 1.2; color: var(--muted); }
+  .sync[data-tone="bad"] { color: var(--red-text); }
+  .icon-btn { background: none; border: 0; color: var(--letter); padding: 8px; margin: -2px -8px -2px 0; border-radius: 6px; cursor: pointer; }
   .icon-btn svg { width: 24px; height: 24px; display: block; }
 
-  /* The notebook page: the drawing is the centrepiece */
-  .sheet { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: end; }
-  .gallows { width: 150px; height: 170px; }
+  /* The board: a copy of the real one, flap by flap */
+  .board {
+    grid-area: board; background: var(--bezel); border-radius: 8px; padding: 12px 10px;
+    display: grid; grid-template-columns: repeat(var(--cols, 15), minmax(0, 1fr)); gap: 5px 3px;
+    border: 1px solid #3A3D41;
+  }
+  .tile { position: relative; aspect-ratio: 5 / 7; container-type: size; background: var(--slot); border-radius: 2px; overflow: hidden; perspective: 120px; }
+  .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--flap); color: var(--letter); }
+  .half.top { top: 0; }
+  .half.bot { bottom: 0; background: var(--flap-low); }
+  .half.leaf { z-index: 1; backface-visibility: hidden; }
+  .half.leaf.top { transform-origin: bottom; }
+  .half.leaf.bot { transform-origin: top; }
+  .half b { position: absolute; left: 0; right: 0; height: 100cqh; text-align: center; font-size: 74cqh; font-weight: 600; line-height: 102cqh; }
+  .half.top b { top: 0; }
+  .half.bot b { bottom: 0; }
+  .tile::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: calc(50% - .5px); height: 1px; background: rgb(5 5 5 / .5); }
+
+  .message { grid-area: msg; min-height: 2.5em; display: grid; place-content: center; text-align: center; font-size: 18px; font-weight: 600; line-height: 1.25; }
+
+  .mid { grid-area: mid; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .gallows { width: 100%; height: 100%; min-height: 0; }
   .gallows path, .gallows circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .gallows .wood { stroke: var(--pencil); stroke-width: 4; }
-  .gallows .body { stroke: var(--ink); stroke-width: 3.5; }
-  .gallows .eyes { stroke: var(--red); stroke-width: 2.5; }
+  .gallows .guide { stroke: #3C4045; stroke-width: 3; }
+  .gallows .wood { stroke: var(--yellow); stroke-width: 5; }
+  .gallows .body { stroke: var(--letter); stroke-width: 4.5; }
+  .gallows .eyes { stroke: var(--red-text); stroke-width: 2.5; }
   .gallows [data-step] { opacity: 0; }
   .gallows [data-step].on { opacity: 1; }
   .gallows .on.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .55s ease-out forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
 
-  .theme { font: 700 20px/1.2 var(--hand); color: var(--ink); margin: 0 0 6px; }
-  .lives { font: 700 26px/1 var(--hand); color: var(--red); }
-  .wrong { font: 400 24px/1.3 var(--hand); color: var(--red); letter-spacing: .08em; text-decoration: line-through; text-decoration-thickness: 2px; min-height: 1.3em; overflow-wrap: anywhere; }
-
-  .word { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 4px; min-height: 52px; align-items: end; }
-  .slot { width: 24px; text-align: center; font: 700 30px/1.1 var(--hand); color: var(--ink); border-bottom: 3px solid var(--pencil); }
-  .slot.gap { border-bottom-color: transparent; width: 14px; }
-  .slot.revealed-end { color: var(--red); }
-
-  .message { min-height: 1.5em; text-align: center; font: 400 21px/1.35 var(--hand); color: var(--ink); margin: 0; }
-  .message mark { background: linear-gradient(transparent 55%, var(--mark) 55%); color: inherit; padding: 0 .1em; }
-
-  /* Microphone */
-  .voice { display: grid; justify-items: center; gap: 8px; }
+  .voice { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 6px; }
   .mic {
-    width: 112px; height: 112px; border-radius: 50%;
-    border: 3px solid var(--ink); background: var(--raised); color: var(--ink);
-    display: grid; place-items: center; cursor: pointer;
+    height: 100%; max-height: 104px; min-height: 56px; aspect-ratio: 1; border-radius: 50%; border: 0;
+    background: var(--letter); color: var(--bezel); display: grid; place-items: center; cursor: pointer;
   }
-  .mic svg { width: 46px; height: 46px; }
-  .mic[aria-pressed="true"] { background: var(--ink); color: var(--paper); animation: listen 1.2s ease-in-out infinite; }
-  @keyframes listen { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--ink) 18%, transparent); } }
-  .heard { font-size: 15px; color: var(--muted); min-height: 1.4em; margin: 0; text-align: center; }
-  .hint { font-size: 14px; color: var(--muted); margin: 0; text-align: center; }
+  .mic svg { width: 44%; height: 44%; }
+  .mic:disabled { background: #44484D; color: var(--muted); }
+  .mic[aria-pressed="true"] { background: var(--red); color: #fff; animation: listen 1.2s ease-in-out infinite; }
+  @keyframes listen { 50% { box-shadow: 0 0 0 9px rgb(218 41 28 / .35); } }
+  .hint { font-size: 14px; line-height: 1.25; color: var(--muted); text-align: center; min-height: 3.75em; }
 
-  /* Keyboard */
-  .keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  /* The keyboard is made of flaps too */
+  .keys { grid-area: keys; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px 4px; }
   .key {
-    font: 700 22px/1 var(--hand); color: var(--ink); background: var(--raised);
-    border: 1.5px solid var(--grid); border-radius: 6px; padding: 9px 0 7px; cursor: pointer;
+    height: 46px; padding: 0; border: 0; border-radius: 3px; cursor: pointer;
+    font-size: 23px; font-weight: 600; line-height: 1; color: var(--letter);
+    background: linear-gradient(#17181A 49%, var(--bezel) 49%);
   }
-  .key[data-state="hit"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .key[data-state="miss"] { color: var(--red); text-decoration: line-through; opacity: .7; }
+  .key:active:not(:disabled) { transform: translateY(1px); }
+  .key[data-state="hit"] { background: linear-gradient(var(--green) 49%, #008A3D 49%); color: #fff; }
+  .key[data-state="miss"] { background: var(--room); color: var(--red-text); text-decoration: line-through; box-shadow: inset 0 0 0 1px #3C4045; }
   .key:disabled { cursor: default; }
-  .key:not([data-state]):disabled { opacity: .4; }
+  .key:not([data-state]):disabled { color: #7C8187; }
 
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .actions { grid-area: acts; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .btn {
-    font: 700 16px/1.2 var(--sans); padding: 13px 14px; border-radius: 10px; cursor: pointer;
-    border: 2px solid var(--ink); background: var(--raised); color: var(--ink);
+    min-height: 46px; padding: 6px 8px; border: 0; border-radius: 6px; cursor: pointer;
+    font-size: 15px; font-weight: 600; line-height: 1.15; background: #3C4045; color: var(--letter);
   }
-  .btn.primary { background: var(--ink); color: var(--paper); }
-  .btn.quiet { border-color: transparent; background: transparent; color: var(--muted); grid-column: 1 / -1; font-weight: 400; text-decoration: underline; }
-  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary, .lang[aria-pressed="true"] { background: var(--letter); color: var(--bezel); }
+  .btn:disabled { background: #303337; color: #8B9096; cursor: default; }
 
-  :focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
-  /* Sheets (dialogs) */
   dialog {
-    border: 0; border-radius: 16px 16px 0 0; padding: 20px 18px max(22px, env(safe-area-inset-bottom));
-    width: 100%; max-width: 520px; margin: auto auto 0; background: var(--raised); color: var(--pencil);
+    border: 0; border-radius: 12px 12px 0 0; padding: 18px 16px max(18px, env(safe-area-inset-bottom));
+    width: 100%; max-width: 480px; max-height: 96dvh; overflow: auto; margin: auto auto 0; background: var(--bezel); color: var(--letter);
   }
-  dialog::backdrop { background: rgb(0 0 0 / .4); }
-  dialog h2 { font: 700 26px/1.1 var(--hand); color: var(--ink); margin: 0 0 12px; }
-  .big-letter { font: 700 120px/1 var(--hand); color: var(--ink); text-align: center; margin: 4px 0 2px; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 55dvh; overflow: auto; }
-  .cats .btn { font-family: var(--hand); font-size: 19px; font-weight: 700; }
+  dialog::backdrop { background: rgb(0 0 0 / .6); }
+  dialog h2 { font-size: 22px; font-weight: 700; line-height: 1.1; margin: 0 0 12px; }
+  .big-letter { width: 116px; margin: 6px auto 4px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cats .btn { background: linear-gradient(#2A2C2F 49%, #242629 49%); border-radius: 3px; min-height: 44px; }
   label { display: grid; gap: 4px; font-size: 15px; margin-bottom: 12px; }
-  input[type="text"], input[type="url"], input[type="password"], input[type="number"] {
-    font: 17px var(--sans); padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--grid);
-    background: var(--paper); color: var(--pencil); width: 100%;
+  input:not([type="checkbox"]), select {
+    font: 16px var(--font); padding: 10px 12px; border-radius: 6px; border: 1px solid #5A5F65;
+    background: var(--room); color: var(--letter); width: 100%;
   }
   .check { display: flex; gap: 10px; align-items: center; }
+  .check input { width: 20px; height: 20px; accent-color: var(--yellow); flex: none; }
   .note { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
   .result { font-size: 15px; min-height: 1.4em; }
 
+  /* Phone on its side: board and drawing left, controls right */
+  @media (orientation: landscape) and (max-height: 520px) {
+    main {
+      max-width: 920px; min-height: 300px; column-gap: 16px;
+      grid-template: "head head" auto "board keys" auto "msg keys" auto "mid acts" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .actions { align-self: end; }
+    .key { height: 42px; }
+    .keys { align-content: start; }
+    .hint { min-height: 0; }
+    .voice { grid-template: minmax(0, 1fr) / 72px minmax(0, 1fr); }
+    .mic { height: auto; width: 72px; }
+  }
+  @media (orientation: portrait) and (max-height: 580px) { .message { font-size: 15px; } }
   @media (prefers-reduced-motion: reduce) {
     .gallows .on.draw { animation: none; stroke-dashoffset: 0; }
     .mic[aria-pressed="true"] { animation: none; }
-  }
-  .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  .lang[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-  select {
-    font: 17px var(--sans); padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--grid);
-    background: var(--paper); color: var(--pencil); width: 100%;
   }
 </style>
 </head>
@@ -163,9 +160,13 @@
     </button>
   </header>
 
-  <section class="sheet" data-i18n-aria="game_aria" aria-label="Game">
+  <div class="board" id="board" role="img"></div>
+  <p class="message" id="message" aria-live="polite"></p>
+
+  <section class="mid">
     <svg class="gallows" viewBox="0 0 150 170" role="img" aria-labelledby="gallows-title">
       <title id="gallows-title" data-i18n="gallows_title">Hangman drawing</title>
+      <path class="guide" d="M8 164 H140"/>
       <path class="wood" data-step="1" pathLength="1" d="M8 164 H112"/>
       <path class="wood" data-step="2" pathLength="1" d="M32 164 V12"/>
       <path class="wood" data-step="3" pathLength="1" d="M32 12 H104"/>
@@ -178,22 +179,12 @@
       <path class="body" data-step="10" pathLength="1" d="M104 108 L119 138"/>
       <path class="eyes" id="eyes" d="M97 42 l5 5 m0 -5 l-5 5 M106 42 l5 5 m0 -5 l-5 5" style="opacity:0"/>
     </svg>
-    <div>
-      <p class="theme" id="theme"></p>
-      <p class="lives" id="lives" data-i18n-aria="lives_aria" aria-label="Lives"></p>
-      <p class="wrong" id="wrong" data-i18n-aria="wrong_aria" aria-label="Wrong letters"></p>
-    </div>
-  </section>
-
-  <div class="word" id="word"></div>
-  <p class="message" id="message" aria-live="polite"></p>
-
-  <section class="voice">
+    <div class="voice">
     <button class="mic" id="mic" aria-pressed="false" data-i18n-aria="mic_aria" aria-label="Say a letter">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>
     </button>
-    <p class="heard" id="heard"></p>
-    <p class="hint" id="mic-hint" data-i18n="mic_hint"></p>
+      <p class="hint" id="heard" aria-live="polite"></p>
+    </div>
   </section>
 
   <section class="keys" id="keys" data-i18n-aria="keys_aria" aria-label="Keyboard"></section>
@@ -201,13 +192,13 @@
   <section class="actions">
     <button class="btn" id="open-solve" data-i18n="solve_btn"></button>
     <button class="btn primary" id="open-new" data-i18n="new_btn"></button>
-    <button class="btn quiet" id="exit" data-i18n="exit_btn"></button>
+    <button class="btn" id="exit" data-i18n="exit_btn"></button>
   </section>
 </main>
 
 <dialog id="confirm-dialog" aria-labelledby="confirm-title">
   <h2 id="confirm-title" data-i18n="confirm_title"></h2>
-  <p class="big-letter" id="confirm-letter"></p>
+  <div class="big-letter" id="confirm-letter"></div>
   <div class="row">
     <button class="btn" id="confirm-no" data-i18n="confirm_no"></button>
     <button class="btn primary" id="confirm-yes"></button>
@@ -220,7 +211,6 @@
     <button class="btn lang" data-lang="pt" aria-pressed="false">Português</button>
     <button class="btn lang" data-lang="en" aria-pressed="false">English</button>
   </div>
-  <p class="note" data-i18n="new_note"></p>
   <div class="cats" id="cats"></div>
   <div class="row"><button class="btn" id="new-cancel" data-i18n="cancel"></button><button class="btn" id="new-mic" data-i18n="say_theme"></button></div>
 </dialog>
@@ -259,13 +249,13 @@
 
   var STRINGS = {
     en: {
-      title: "Hangman", settings_aria: "Settings", game_aria: "Game", gallows_title: "Hangman drawing",
-      lives_aria: "Lives", wrong_aria: "Wrong letters", keys_aria: "Keyboard", word_aria: "Word: {w}",
-      no_game: "No game yet", start_hint: "Tap New game to start.",
+      title: "Hangman", settings_aria: "Settings", board_aria: "On the board: {b}", gallows_title: "Hangman drawing",
+      keys_aria: "Keyboard",
+      start_hint: "Tap New game to start.",
       mic_aria: "Say a letter", mic_hint: "Say a letter. If it mishears, spell it out: “B for Bravo”.",
-      solve_btn: "Guess the word", new_btn: "New game", exit_btn: "Take the game off the board",
+      solve_btn: "Guess word", new_btn: "New game", exit_btn: "Take off board",
       confirm_title: "I heard…", confirm_no: "Not that one", confirm_send: "Send {l}",
-      new_title: "Pick a theme", new_note: "You can also say the theme.", cancel: "Cancel", say_theme: "Say the theme",
+      new_title: "Pick a theme", cancel: "Cancel", say_theme: "Say the theme",
       solve_title: "What's the word?", solve_note: "Get it wrong and you lose a life.", word_label: "Word", try: "Try",
       settings_title: "FiestaBoard connection", settings_note: "Saved on this phone only.",
       url_label: "FiestaBoard address", token_label: "API token", board_label: "Board",
@@ -289,19 +279,20 @@
       err_token: "The token was refused. Check it in settings.",
       err_missing: "The Hangman plugin isn't installed on that FiestaBoard.",
       err_offline: "Can't reach FiestaBoard. Check the address.", err_generic: "Something went wrong.",
+      paused: "Board is paused", paused_help: "The board is paused. In FiestaBoard, open Displays and tap Resume.",
       err_unavailable: "Plugin unavailable",
       testing: "Testing…", test_ok: "Connected. The Hangman plugin is answering.",
       test_off: "Connected, but the plugin isn't on: {e}", test_off_hint: "turn it on in Integrations.",
       exit_confirm: "Take the game off the board? The board goes back to its normal schedule."
     },
     pt: {
-      title: "Enforcado", settings_aria: "Definições", game_aria: "Jogo", gallows_title: "Boneco do enforcado",
-      lives_aria: "Vidas", wrong_aria: "Letras erradas", keys_aria: "Teclado", word_aria: "Palavra: {w}",
-      no_game: "Ainda sem jogo", start_hint: "Toca em Novo jogo para começar.",
+      title: "Enforcado", settings_aria: "Definições", board_aria: "No board: {b}", gallows_title: "Boneco do enforcado",
+      keys_aria: "Teclado",
+      start_hint: "Toca em Novo jogo para começar.",
       mic_aria: "Dizer uma letra", mic_hint: "Diz uma letra. Se ele baralhar, soletra: «B de Braga».",
-      solve_btn: "Adivinhar a palavra", new_btn: "Novo jogo", exit_btn: "Tirar o jogo do board",
+      solve_btn: "Adivinhar", new_btn: "Novo jogo", exit_btn: "Tirar do board",
       confirm_title: "Percebi…", confirm_no: "Não era essa", confirm_send: "Enviar {l}",
-      new_title: "Escolhe o tema", new_note: "Também podes dizer o tema ao microfone.", cancel: "Cancelar", say_theme: "Dizer o tema",
+      new_title: "Escolhe o tema", cancel: "Cancelar", say_theme: "Dizer o tema",
       solve_title: "Qual é a palavra?", solve_note: "Se errares, perdes uma vida.", word_label: "Palavra", try: "Tentar",
       settings_title: "Ligação ao FiestaBoard", settings_note: "Fica guardado só neste telemóvel.",
       url_label: "Endereço do FiestaBoard", token_label: "Token de API", board_label: "Board",
@@ -325,6 +316,7 @@
       err_token: "O token foi recusado. Confirma-o nas definições.",
       err_missing: "O plugin Hangman não está instalado nesse FiestaBoard.",
       err_offline: "Sem ligação ao FiestaBoard. Confirma o endereço.", err_generic: "Algo falhou.",
+      paused: "Board em pausa", paused_help: "O board está em pausa. No FiestaBoard, abre Displays e toca em Resume.",
       err_unavailable: "Plugin indisponível",
       testing: "A testar…", test_ok: "Ligação certa. O plugin Hangman responde.",
       test_off: "Liga, mas o plugin não está ativo: {e}", test_off_hint: "ativa-o em Integrations.",
@@ -352,7 +344,7 @@
   var state = null;
   function lang() {
     // A running or finished game speaks its own language; otherwise the phone's choice.
-    return state && state.status !== "idle" && STRINGS[state.language] ? state.language : cfg.lang;
+    return state && state.on_board && STRINGS[state.language] ? state.language : cfg.lang;
   }
   function t(key, vars) {
     var text = (STRINGS[lang()] || STRINGS.en)[key] || STRINGS.en[key] || key;
@@ -368,8 +360,8 @@
     document.title = t("title");
     document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
-    if (!Recognition) $("mic-hint").textContent = t("no_speech_support");
-    if (!state || state.status === "idle") { $("theme").textContent = t("no_game"); say(t("start_hint")); }
+    $("heard").textContent = t(Recognition ? "mic_hint" : "no_speech_support");
+    if (!state || !state.on_board) say(t("start_hint"));
   }
 
   // ── API ──
@@ -411,7 +403,8 @@
     if (!cfg.url) return Promise.resolve();
     return api("/plugins/" + PLUGIN + "/data").then(function (res) {
       if (!res || !res.available) throw new Error((res && res.error) || t("err_unavailable"));
-      render(res.data);
+      render(res.data, res.lines || []);
+      if (!res.data.on_board) return showRealBoard();
     });
   }
 
@@ -428,6 +421,8 @@
   function setSync(text, tone) { $("sync").textContent = text; $("sync").dataset.tone = tone || ""; }
   function pushBoard() {
     clearTimeout(pushTimer);
+    clearInterval(countdownTimer);
+    pushTries = 0;
     var wait = Math.max(0, cfg.gap * 1000 - (Date.now() - lastPush));
     if (wait > 0) { countdown(wait); pushTimer = setTimeout(doPush, wait + 300); }
     else doPush();
@@ -451,8 +446,16 @@
         if (res && res.sent === false && pushTries < 4) { retryPush(); return; }
         pushTries = 0;
         setSync(t("sync_done"));
+        if (state && !state.on_board) showRealBoard();
       })
       .catch(function (err) {
+        if (err.status === 409) {
+          // Paused or in silent hours: retrying won't help, so say why.
+          readBoard().then(function (b) {
+            if (!b.paused) setSync(err.message, "bad");
+          }).catch(function () { setSync(err.message, "bad"); });
+          return;
+        }
         if (pushTries < 4) { retryPush(); return; }
         pushTries = 0;
         setSync(describe(err), "bad");
@@ -465,30 +468,112 @@
     pushTimer = setTimeout(doPush, wait);
   }
 
+  // ── the board, flap by flap ──
+  var CODES = " ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$() - +&=;: '\"%,.  /? \u2665";
+  var COLOURS = { 63: "red", 64: "orange", 65: "yellow", 66: "green", 67: "blue", 68: "violet", 69: "letter", 71: "letter" };
+  var stillPlease = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var tiles = [];
+
+  function face(code) {
+    if (COLOURS[code]) return { glyph: "", bg: "var(--" + COLOURS[code] + ")" };
+    return { glyph: (CODES[code] || " ").trim(), bg: "", heart: code === 62 };
+  }
+  function half(side, code) {
+    var el = document.createElement("span"), b = document.createElement("b");
+    el.className = "half " + side;
+    el.appendChild(b);
+    paint(el, code);
+    return el;
+  }
+  function paint(el, code) {
+    var f = face(code);
+    el.firstChild.textContent = f.glyph;
+    el.style.background = f.bg;
+    el.style.color = f.heart ? "var(--red)" : "";
+  }
+  function makeTile(code) {
+    var el = document.createElement("div");
+    el.className = "tile";
+    var tile = { el: el, code: code, run: 0, top: half("top", code), bot: half("bot", code) };
+    el.append(tile.top, tile.bot);
+    return tile;
+  }
+  function flipOnce(tile, from, to) {
+    var a = half("top leaf", from), b = half("bot leaf", to);
+    b.style.transform = "rotateX(90deg)";
+    paint(tile.top, to);
+    tile.el.append(a, b);
+    var fall = a.animate([{ transform: "rotateX(0)" }, { transform: "rotateX(-90deg)" }], { duration: 55, easing: "ease-in", fill: "forwards" });
+    return fall.finished.then(function () {
+      return b.animate([{ transform: "rotateX(90deg)" }, { transform: "rotateX(0)" }], { duration: 55, easing: "ease-out", fill: "forwards" }).finished;
+    }).then(function () { paint(tile.bot, to); a.remove(); b.remove(); });
+  }
+  // Like the real thing, a flap passes a few others on its way to the new one.
+  function setTile(tile, code, delay) {
+    if (tile.code === code) return;
+    var from = tile.code, run = ++tile.run;
+    tile.code = code;
+    if (stillPlease.matches || document.hidden || !tile.el.animate) { paint(tile.top, code); paint(tile.bot, code); return; }
+    var path = [1, 2, 3].map(function () { return 1 + Math.floor(Math.random() * 26); }).concat(code);
+    var chain = new Promise(function (go) { setTimeout(go, delay); });
+    path.forEach(function (next) {
+      chain = chain.then(function () {
+        if (run !== tile.run) return;
+        var prev = from; from = next;
+        return flipOnce(tile, prev, next);
+      });
+    });
+    chain.then(function () { if (run === tile.run) { paint(tile.top, code); paint(tile.bot, code); } });
+  }
+  function showGrid(grid, label) {
+    var box = $("board"), cols = grid[0].length, flat = [].concat.apply([], grid);
+    if (tiles.length !== flat.length || Number(box.dataset.cols) !== cols) {
+      box.dataset.cols = cols;
+      box.style.setProperty("--cols", cols);
+      box.textContent = "";
+      tiles = flat.map(function () { var tile = makeTile(0); box.appendChild(tile.el); return tile; });
+    }
+    flat.forEach(function (code, i) { setTile(tiles[i], code, (i % cols) * 18); });
+    box.setAttribute("aria-label", t("board_aria", { b: label }));
+  }
+  function linesToGrid(lines) {
+    var rows = lines.length > 3 ? 6 : 3, cols = rows === 6 ? 22 : 15, grid = [];
+    for (var r = 0; r < rows; r++) {
+      var row = (String(lines[r] || "").match(/\{\d+\}|[^]/g) || []).filter(function (c) { return c !== "\uFE0F"; }).map(function (c) {
+        if (c.length > 1) return Number(c.slice(1, -1));
+        if (c === "\u2764") return 62;
+        return Math.max(0, CODES.indexOf(c.toUpperCase()));
+      }).slice(0, cols);
+      while (row.length < cols) row.push(0);
+      grid.push(row);
+    }
+    return grid;
+  }
+  function readBoard() {
+    return api("/boards/" + encodeURIComponent(cfg.board)).then(function (b) {
+      if (b.paused) { setSync(t("paused"), "bad"); say(t("paused_help")); }
+      return b;
+    });
+  }
+  // With no game on, the page shows whatever the real board is showing.
+  function showRealBoard() {
+    return readBoard().then(function (b) {
+      if (state && state.on_board) return;
+      if (b.characters && b.characters.length) showGrid(b.characters, b.text || "");
+    }).catch(function () { /* the board picture is a bonus: keep the last one */ });
+  }
+
   // ── drawing ──
-  function render(data) {
+  function render(data, lines) {
     state = data;
     applyLanguage();
-    var playing = data.status === "playing";
-    var finished = data.status === "won" || data.status === "lost";
+    var playing = data.status === "playing" && data.on_board;
 
-    $("theme").textContent = data.status === "idle" ? t("no_game") : data.theme_label;
-    $("lives").textContent = data.status === "idle" ? "" : "♥ " + data.lives;
-    $("wrong").textContent = data.wrong_letters || "";
+    if (data.on_board) {
+      showGrid(linesToGrid(lines), [data.theme_label, data.masked, data.wrong_letters, "\u2665 " + data.lives].join(", "));
+    }
 
-    var word = $("word");
-    word.textContent = "";
-    (data.cells || []).forEach(function (c) {
-      var slot = document.createElement("span");
-      slot.className = "slot";
-      if (c === " ") { slot.classList.add("gap"); }
-      else if (c === "-") { slot.textContent = "-"; slot.style.borderBottomColor = "transparent"; }
-      else if (c) { slot.textContent = c; if (finished && data.guessed.indexOf(c) === -1) slot.classList.add("revealed-end"); }
-      word.appendChild(slot);
-    });
-    word.setAttribute("aria-label", t("word_aria", { w: data.masked || "" }));
-
-    var step = data.drawing_step || 0;
+    var step = data.on_board ? data.drawing_step || 0 : 0;
     var animate = step > drawn;
     document.querySelectorAll(".gallows [data-step]").forEach(function (el) {
       var n = Number(el.dataset.step);
@@ -497,10 +582,10 @@
       el.classList.toggle("draw", on && animate && n > drawn);
     });
     drawn = step;
-    $("eyes").style.opacity = data.status === "lost" ? "1" : "0";
+    $("eyes").style.opacity = data.status === "lost" && data.on_board ? "1" : "0";
 
-    var guessed = data.guessed || [];
-    var wrong = (data.wrong_letters || "").split("");
+    var guessed = data.on_board ? data.guessed || [] : [];
+    var wrong = data.on_board ? (data.wrong_letters || "").split("") : [];
     document.querySelectorAll(".key").forEach(function (key) {
       var l = key.dataset.letter;
       if (wrong.indexOf(l) !== -1) key.dataset.state = "miss";
@@ -526,28 +611,17 @@
     }[ev.type];
     if (!key) return;
     var vars = { c: data.theme_label, l: ev.letter, n: ev.count, w: data.word_label };
-    say(t(key, vars), ev.type === "won" || ev.type === "lost" ? data.word_label : null);
+    say(t(key, vars));
   }
   function openingMessage(data) {
     var vars = { c: data.theme_label, w: data.word_label };
-    if (data.status === "playing") say(t("in_progress", vars));
-    else if (data.status === "won") say(t("ev_won", vars), data.word_label);
-    else if (data.status === "lost") say(t("ev_lost", vars), data.word_label);
+    if (!data.on_board) say(t("start_hint"));
+    else if (data.status === "playing") say(t("in_progress", vars));
+    else if (data.status === "won") say(t("ev_won", vars));
+    else if (data.status === "lost") say(t("ev_lost", vars));
     else say(t("start_hint"));
   }
-  function say(text, highlight) {
-    var el = $("message");
-    el.textContent = "";
-    if (highlight && text.indexOf(highlight) !== -1) {
-      var i = text.indexOf(highlight);
-      el.append(text.slice(0, i));
-      var m = document.createElement("mark");
-      m.textContent = highlight;
-      el.append(m, text.slice(i + highlight.length));
-    } else {
-      el.textContent = text;
-    }
-  }
+  function say(text) { $("message").textContent = text; }
 
   // ── keyboard ──
   LETTERS.forEach(function (l) {
@@ -598,7 +672,7 @@
     var code = lang();
     var r = HangmanVoice.interpret(alts, categoriesFor(code), code);
     if (r.type === "letter") {
-      if (!state || state.status !== "playing") { say(t("no_game_voice")); return; }
+      if (!state || state.status !== "playing" || !state.on_board) { say(t("no_game_voice")); return; }
       if (cfg.auto) guess(r.letter); else askConfirm(r.letter);
     } else if (r.type === "new") {
       if (r.category) act({ action: "new_game", category: r.category, language: code });
@@ -622,7 +696,7 @@
   var pending = null;
   function askConfirm(letter) {
     pending = letter;
-    $("confirm-letter").textContent = letter;
+    $("confirm-letter").replaceChildren(makeTile(CODES.indexOf(letter)).el);
     $("confirm-yes").textContent = t("confirm_send", { l: letter });
     $("confirm-dialog").showModal();
   }
@@ -730,8 +804,12 @@
   }, 8000);
 
   applyLanguage();
+  showGrid(linesToGrid([]), "");
   if (!cfg.url || !cfg.token) openSettings();
-  else { wakeLock(); refresh().catch(function (err) { say(describe(err)); }); }
+  else {
+    wakeLock();
+    refresh().then(function () { return readBoard().catch(function () {}); }).catch(function (err) { say(describe(err)); });
+  }
 })();
 </script>
 </body>
