@@ -500,12 +500,38 @@ class HangmanPlugin(PluginBase):
             logger.exception("Hangman: could not dismiss trigger %s", trigger_id)
 
     def check_triggers(self) -> list[TriggerResult]:
-        """Put a game back on the board after a FiestaBoard restart."""
+        """Put a game back on the board after a FiestaBoard restart.
+
+        FiestaBoard calls this on every engine pass, which also makes it the
+        place to notice a move the board never got.
+        """
+        self._retry_dropped_frame()
         with self._lock:
             if not self._pending_refire:
                 return []
             self._pending_refire = False
             return [self._trigger()]
+
+    def _retry_dropped_frame(self) -> None:
+        """Have FiestaBoard send the game again if its last send was dropped.
+
+        A cloud board takes one update every 15 seconds. FiestaBoard drops a
+        trigger sent sooner than that, yet remembers it as shown, so no later
+        pass sends it. Forgetting that memory lets this pass try again.
+        """
+        if not self._state["on_board"]:
+            return
+        try:
+            from src.display_runtime import get_service
+
+            runtime = get_service().runtime_for(None)
+            if (
+                runtime.last_active_page_id == "__trigger__"
+                and getattr(runtime.client, "last_send_throttled", False) is True
+            ):
+                runtime.last_active_page_content = None
+        except Exception:  # noqa: BLE001 - never let board plumbing break a move
+            logger.debug("Hangman: could not check the last send", exc_info=True)
 
     def receive_payload(self, payload: dict[str, Any], headers: dict[str, str], raw_body: bytes = b"") -> None:
         if not isinstance(payload, dict):

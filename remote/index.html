@@ -275,7 +275,7 @@
       mic_silence: "Didn't hear anything. Try again.", mic_network: "Speech recognition needs an internet connection.",
       mic_failed: "Couldn't hear you. Try again.",
       no_speech_support: "This browser can't recognise speech. On Android, open this page in Chrome. Meanwhile, use the keyboard.",
-      sync_done: "Board updated", sync_sending: "Sending to the board…", sync_in: "On the board in {s} s",
+      sync_done: "Board updated", sync_late: "Board not updated yet", sync_sending: "Sending to the board…", sync_in: "On the board in {s} s",
       err_token: "The token was refused. Check it in settings.",
       err_missing: "The Hangman plugin isn't installed on that FiestaBoard.",
       err_offline: "Can't reach FiestaBoard. Check the address.", err_generic: "Something went wrong.",
@@ -312,7 +312,7 @@
       mic_silence: "Não ouvi nada. Tenta outra vez.", mic_network: "O reconhecimento de voz precisa de internet.",
       mic_failed: "Não consegui ouvir. Tenta outra vez.",
       no_speech_support: "Este browser não reconhece voz. No Android, abre esta página no Chrome. Entretanto, usa o teclado.",
-      sync_done: "Board atualizado", sync_sending: "A enviar para o board…", sync_in: "No board daqui a {s} s",
+      sync_done: "Board atualizado", sync_late: "Board por atualizar", sync_sending: "A enviar para o board…", sync_in: "No board daqui a {s} s",
       err_token: "O token foi recusado. Confirma-o nas definições.",
       err_missing: "O plugin Hangman não está instalado nesse FiestaBoard.",
       err_offline: "Sem ligação ao FiestaBoard. Confirma o endereço.", err_generic: "Algo falhou.",
@@ -417,12 +417,13 @@
   }
 
   // ── board: respects the Vestaboard Cloud API send limit ──
-  var lastPush = 0, pushTimer = null, pushTries = 0, countdownTimer = null;
+  var lastPush = 0, pushTimer = null, pushTries = 0, countdownTimer = null, pushRun = 0, wanted = null;
   function setSync(text, tone) { $("sync").textContent = text; $("sync").dataset.tone = tone || ""; }
   function pushBoard() {
     clearTimeout(pushTimer);
     clearInterval(countdownTimer);
     pushTries = 0;
+    pushRun += 1;
     var wait = Math.max(0, cfg.gap * 1000 - (Date.now() - lastPush));
     if (wait > 0) { countdown(wait); pushTimer = setTimeout(doPush, wait + 300); }
     else doPush();
@@ -438,34 +439,40 @@
     tick();
     countdownTimer = setInterval(tick, 500);
   }
+  // "Board updated" is only shown once FiestaBoard confirms the last frame it
+  // delivered is this one: a send inside the limit is dropped, not queued.
   function doPush() {
+    var run = pushRun, on = !!(state && state.on_board), path = "/boards/" + encodeURIComponent(cfg.board);
+    clearInterval(countdownTimer);
     setSync(t("sync_sending"));
-    api("/boards/" + encodeURIComponent(cfg.board) + "/restore", { method: "POST" })
-      .then(function (res) {
-        lastPush = Date.now();
-        if (res && res.sent === false && pushTries < 4) { retryPush(); return; }
-        pushTries = 0;
-        setSync(t("sync_done"));
-        if (state && !state.on_board) showRealBoard();
-      })
-      .catch(function (err) {
-        if (err.status === 409) {
-          // Paused or in silent hours: retrying won't help, so say why.
-          readBoard().then(function (b) {
-            if (!b.paused) setSync(err.message, "bad");
-          }).catch(function () { setSync(err.message, "bad"); });
-          return;
-        }
-        if (pushTries < 4) { retryPush(); return; }
-        pushTries = 0;
-        setSync(describe(err), "bad");
-      });
+    var delivered = !on ? Promise.resolve(false) : api(path).then(function (b) {
+      return !b.paused && JSON.stringify(b.expected_characters) === JSON.stringify(wanted);
+    }, function () { return false; });
+    delivered.then(function (yes) {
+      return yes || run !== pushRun ? { sent: yes, already: yes } : api(path + "/restore", { method: "POST" });
+    }).then(function (res) {
+      if (run !== pushRun) return;
+      // With the game off and no page to show, there is nothing to send.
+      if (res && res.sent === false && (on || pushTries < 4)) { retryPush(); return; }
+      if (!(res && res.already)) lastPush = Date.now();
+      setSync(t("sync_done"));
+      if (!on) showRealBoard();
+    }).catch(function (err) {
+      if (run !== pushRun) return;
+      if (err.status === 409) {
+        // Paused or in silent hours: retrying won't help, so say why.
+        readBoard().then(function (b) {
+          if (!b.paused) setSync(err.message, "bad");
+        }).catch(function () { setSync(err.message, "bad"); });
+        return;
+      }
+      retryPush(err);
+    });
   }
-  function retryPush() {
+  function retryPush(err) {
     pushTries += 1;
-    var wait = Math.max(5000, cfg.gap * 1000);
-    countdown(wait);
-    pushTimer = setTimeout(doPush, wait);
+    if (pushTries > 10) { setSync(err ? describe(err) : t("sync_late"), "bad"); return; }
+    pushTimer = setTimeout(doPush, 4000);
   }
 
   // ── the board, flap by flap ──
@@ -570,7 +577,8 @@
     var playing = data.status === "playing" && data.on_board;
 
     if (data.on_board) {
-      showGrid(linesToGrid(lines), [data.theme_label, data.masked, data.wrong_letters, "\u2665 " + data.lives].join(", "));
+      wanted = linesToGrid(lines);
+      showGrid(wanted, [data.theme_label, data.masked, data.wrong_letters, "\u2665 " + data.lives].join(", "));
     }
 
     var step = data.on_board ? data.drawing_step || 0 : 0;
@@ -751,7 +759,6 @@
   // ── take off the board ──
   function exitGame() {
     if (!window.confirm(t("exit_confirm"))) return;
-    lastPush = 0;
     act({ action: "exit" });
   }
   $("exit").addEventListener("click", exitGame);

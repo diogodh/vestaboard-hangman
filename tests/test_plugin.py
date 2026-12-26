@@ -327,6 +327,47 @@ class TestTriggers:
         assert game.public_data()["on_board"] is False
 
 
+class TestDroppedSends:
+    """A send inside the cloud limit is dropped but remembered as shown."""
+
+    @staticmethod
+    def runtime(monkeypatch, throttled, page="__trigger__"):
+        from types import SimpleNamespace
+
+        import src.display_runtime as dr
+
+        rt = SimpleNamespace(
+            last_active_page_id=page,
+            last_active_page_content="frame",
+            client=SimpleNamespace(last_send_throttled=throttled),
+        )
+        monkeypatch.setattr(dr, "get_service", lambda: SimpleNamespace(runtime_for=lambda _id: rt))
+        return rt
+
+    def test_dropped_frame_is_sent_again(self, game, monkeypatch):
+        rt = self.runtime(monkeypatch, throttled=True)
+        game.check_triggers()
+        assert rt.last_active_page_content is None
+
+    @pytest.mark.parametrize(("throttled", "page"), [(False, "__trigger__"), (True, "some-page")])
+    def test_delivered_or_foreign_frames_are_left_alone(self, game, monkeypatch, throttled, page):
+        rt = self.runtime(monkeypatch, throttled, page)
+        game.check_triggers()
+        assert rt.last_active_page_content == "frame"
+
+    def test_does_nothing_once_off_the_board(self, game, monkeypatch):
+        rt = self.runtime(monkeypatch, throttled=True)
+        game.receive_payload({"action": "exit"}, {})
+        game.check_triggers()
+        assert rt.last_active_page_content == "frame"
+
+    def test_missing_platform_pieces_are_harmless(self, game, monkeypatch):
+        import src.display_runtime as dr
+
+        monkeypatch.setattr(dr, "get_service", lambda: None)
+        assert game.check_triggers() == []
+
+
 # ── persistence ──────────────────────────────────────────────────────────────
 
 
