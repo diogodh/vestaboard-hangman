@@ -20,7 +20,7 @@ Board layout on a Vestaboard Note (15 x 3):
 
     row 1  theme, centred                       COUNTRIES
     row 2  one white tile per hidden letter      P..T...L   (. = white tile)
-    row 3  one tile per life; a wrong letter       ESI♥♥♥♥♥♥♥
+    row 3  one tile per life; a wrong letter       ESI♥♥ ♥♥♥♥♥
            takes the place of a heart
 
 A mistake changes a single tile of row 3. Flaps only turn one way, so a
@@ -376,7 +376,11 @@ class HangmanPlugin(PluginBase):
         # Letters fill up from the left and wrong words from the right, so
         # each mistake turns exactly one heart and moves nothing else.
         lost_to_words = int(self._state["wrong_words"])
-        return center_tokens([*wrong, *[HEART] * self.lives_left(), *[RED_TILE] * lost_to_words], cols)
+        tiles = [*wrong, *[HEART] * self.lives_left(), *[RED_TILE] * lost_to_words]
+        if cols % 2 and len(tiles) % 2 == 0:
+            # An even row can't be centred on 15 tiles, so split it in the middle.
+            tiles.insert(len(tiles) // 2, " ")
+        return center_tokens(tiles, cols)
 
     def public_data(self) -> dict[str, Any]:
         """Everything the phone and templates may see. The word only once the game is over."""

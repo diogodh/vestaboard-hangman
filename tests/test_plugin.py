@@ -218,7 +218,14 @@ class TestBoardLines:
         assert grid[1].count(WHITE_CODE) == 6
 
     def test_start_shows_one_heart_per_life(self, game):
-        assert game.board_lines()[2].strip() == "❤" * 10
+        assert game.board_lines()[2].count("❤") == 10
+
+    @pytest.mark.parametrize("lives", range(3, 11))
+    def test_lives_are_centred(self, game, lives):
+        game.config = {**game.config, "lives": lives}
+        game.receive_payload({"action": "new_game", "category": "custom_ilhas"}, {})
+        row = note_grid(game.board_lines())[2]
+        assert row == row[::-1] and row.count(HEART_CODE) == lives
 
     @pytest.mark.parametrize(
         ("mistake", "expected"),
@@ -237,7 +244,7 @@ class TestBoardLines:
     def test_ten_wrong_letters_use_up_every_heart(self, game):
         for letter in "BDFGHIJKLM":
             game.guess_letter(letter)
-        assert game.board_lines()[2].strip() == "BDFGHIJKLM"
+        assert game.board_lines()[2].strip() == "BDFGH IJKLM"
 
     def test_lives_can_be_a_number(self, game):
         game.config = {**game.config, "lives_display": "number"}

@@ -18,7 +18,7 @@ Each game has a language, `en` or `pt`. It picks the word list, the words the bo
 |---|---|
 | 1 | The theme, centred. When the game ends: `YOU WIN` between green tiles or `GAME OVER` between red tiles (`GANHASTE` / `PERDESTE` in Portuguese) |
 | 2 | The word: one white tile per hidden letter, black gaps for spaces, hyphens shown. When the game ends, the whole word |
-| 3 | One tile per life. A wrong letter takes the place of a `❤` from the left; a wrong word turns the last `❤` into a red tile |
+| 3 | One tile per life. A wrong letter takes the place of a `❤` from the left; a wrong word turns the last `❤` into a red tile. With an even number of lives there is a gap in the middle, so the row is centred |
 
 A mistake turns a single tile of row 3, so the letter and the lost life land together. A number counting down needs almost a full turn of its flaps. If you prefer it anyway, set **Show lives as** to Number.
 
