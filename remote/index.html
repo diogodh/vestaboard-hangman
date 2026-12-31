@@ -115,7 +115,6 @@
   }
   dialog::backdrop { background: rgb(0 0 0 / .6); }
   dialog h2 { font-size: 22px; font-weight: 700; line-height: 1.1; margin: 0 0 12px; }
-  .big-letter { width: 116px; margin: 6px auto 4px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
   .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
   .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -196,15 +195,6 @@
   </section>
 </main>
 
-<dialog id="confirm-dialog" aria-labelledby="confirm-title">
-  <h2 id="confirm-title" data-i18n="confirm_title"></h2>
-  <div class="big-letter" id="confirm-letter"></div>
-  <div class="row">
-    <button class="btn" id="confirm-no" data-i18n="confirm_no"></button>
-    <button class="btn primary" id="confirm-yes"></button>
-  </div>
-</dialog>
-
 <dialog id="new-dialog" aria-labelledby="new-title">
   <h2 id="new-title" data-i18n="new_title"></h2>
   <div class="langs" role="group" data-i18n-aria="lang_label" aria-label="Language">
@@ -233,7 +223,7 @@
   <label><span data-i18n="lang_label"></span>
     <select id="cfg-lang"><option value="pt">Português</option><option value="en">English</option></select>
   </label>
-  <label class="check"><input type="checkbox" id="cfg-auto"> <span data-i18n="auto_label"></span></label>
+  <label class="check"><input type="checkbox" id="cfg-speak"> <span data-i18n="speak_label"></span></label>
   <p class="result" id="cfg-result" aria-live="polite"></p>
   <div class="row"><button class="btn" id="cfg-test" data-i18n="test"></button><button class="btn primary" id="cfg-save" data-i18n="save"></button></div>
 </dialog>
@@ -254,21 +244,20 @@
       start_hint: "Tap New game to start.",
       mic_aria: "Say a letter", mic_hint: "Say a letter. If it mishears, spell it out: “B for Bravo”.",
       solve_btn: "Guess word", new_btn: "New game", exit_btn: "Take off board",
-      confirm_title: "I heard…", confirm_no: "Not that one", confirm_send: "Send {l}",
       new_title: "Pick a theme", cancel: "Cancel", say_theme: "Say the theme",
       solve_title: "What's the word?", solve_note: "Get it wrong and you lose a life.", word_label: "Word", try: "Try",
       settings_title: "FiestaBoard connection", settings_note: "Saved on this phone only.",
       url_label: "FiestaBoard address", token_label: "API token", board_label: "Board",
       gap_label: "Seconds between board updates",
       gap_note: "15 if your Vestaboard uses the Cloud API (that's its limit), 0 for the Local API.",
-      lang_label: "Language", auto_label: "Send the letter straight away, without confirming",
+      lang_label: "Language", speak_label: "Say out loud which letter it understood",
       test: "Test connection", save: "Save",
       ev_new_game: "New game: {c}. Good luck!", ev_hit_one: "Nice! There's one {l}.", ev_hit_many: "Nice! {l} appears {n} times.",
       ev_miss: "No {l}.", ev_repeat: "{l} was already called.", ev_word_miss: "That's not the word.",
       ev_won: "You win! It was {w}.", ev_lost: "Game over. It was {w}.",
       ev_not_playing: "This game is over. Start a new one.", ev_exit: "The game is off the board.",
       in_progress: "Game in progress: {c}.", no_game_voice: "No game in progress. Say “new game”.",
-      listening: "Listening…", listening_theme: "Say the theme…", heard: "Heard: “{h}”",
+      listening: "Listening…", listening_theme: "Say the theme…", heard: "Heard: “{h}”", got_letter: "Got it: {l}. Sending…",
       not_understood: "Heard “{h}” but couldn't tell the letter. Try spelling it out: “P for Papa”.",
       unknown_theme: "Didn't recognise the theme “{h}”.",
       mic_blocked: "The microphone is blocked. Allow it in the site settings.",
@@ -291,21 +280,20 @@
       start_hint: "Toca em Novo jogo para começar.",
       mic_aria: "Dizer uma letra", mic_hint: "Diz uma letra. Se ele baralhar, soletra: «B de Braga».",
       solve_btn: "Adivinhar", new_btn: "Novo jogo", exit_btn: "Tirar do board",
-      confirm_title: "Percebi…", confirm_no: "Não era essa", confirm_send: "Enviar {l}",
       new_title: "Escolhe o tema", cancel: "Cancelar", say_theme: "Dizer o tema",
       solve_title: "Qual é a palavra?", solve_note: "Se errares, perdes uma vida.", word_label: "Palavra", try: "Tentar",
       settings_title: "Ligação ao FiestaBoard", settings_note: "Fica guardado só neste telemóvel.",
       url_label: "Endereço do FiestaBoard", token_label: "Token de API", board_label: "Board",
       gap_label: "Segundos entre envios ao board",
       gap_note: "15 se o Vestaboard está ligado pela cloud API (é o limite dela), 0 se é pela API local.",
-      lang_label: "Língua", auto_label: "Enviar a letra logo, sem confirmar",
+      lang_label: "Língua", speak_label: "Dizer em voz alta a letra que percebeu",
       test: "Testar ligação", save: "Guardar",
       ev_new_game: "Novo jogo: {c}. Boa sorte!", ev_hit_one: "Boa! Há um {l}.", ev_hit_many: "Boa! Há {n} {l}.",
       ev_miss: "Não há {l}.", ev_repeat: "O {l} já tinha saído.", ev_word_miss: "Não é essa palavra.",
       ev_won: "Ganhaste! Era {w}.", ev_lost: "Perdeste. Era {w}.",
       ev_not_playing: "Este jogo já acabou. Começa um novo.", ev_exit: "O jogo saiu do board.",
       in_progress: "Jogo em curso: {c}.", no_game_voice: "Não há jogo em curso. Diz «novo jogo».",
-      listening: "A ouvir…", listening_theme: "Diz o tema…", heard: "Ouvi: «{h}»",
+      listening: "A ouvir…", listening_theme: "Diz o tema…", heard: "Ouvi: «{h}»", got_letter: "Entendido: {l}. A enviar…",
       not_understood: "Ouvi «{h}» mas não percebi a letra. Tenta soletrar: «P de Porto».",
       unknown_theme: "Não reconheci o tema «{h}».",
       mic_blocked: "O microfone está bloqueado. Autoriza-o nas definições do site.",
@@ -332,7 +320,7 @@
     var phoneLang = (navigator.language || "en").toLowerCase().indexOf("pt") === 0 ? "pt" : "en";
     return {
       url: saved.url || "", token: saved.token || "", board: saved.board || "primary",
-      gap: typeof saved.gap === "number" ? saved.gap : 15, auto: !!saved.auto,
+      gap: typeof saved.gap === "number" ? saved.gap : 15, speak: saved.speak !== false,
       lang: saved.lang === "pt" || saved.lang === "en" ? saved.lang : phoneLang
     };
   }
@@ -648,8 +636,18 @@
     $("mic").disabled = true;
     $("new-mic").hidden = true;
   }
+  // The move is already on its way while the phone talks.
+  function sayAloud(text, code) {
+    if (!cfg.speak || !window.speechSynthesis) return;
+    var speech = new SpeechSynthesisUtterance(text);
+    speech.lang = SPEECH_LANG[code];
+    speechSynthesis.cancel();
+    speechSynthesis.speak(speech);
+  }
   function listen(purpose) {
     if (!Recognition) return;
+    // Stop talking first, or the microphone hears the phone itself.
+    if (window.speechSynthesis) speechSynthesis.cancel();
     var code = purpose === "category" ? pickerLang : lang();
     var rec = new Recognition();
     rec.lang = SPEECH_LANG[code];
@@ -681,7 +679,10 @@
     var r = HangmanVoice.interpret(alts, categoriesFor(code), code);
     if (r.type === "letter") {
       if (!state || state.status !== "playing" || !state.on_board) { say(t("no_game_voice")); return; }
-      if (cfg.auto) guess(r.letter); else askConfirm(r.letter);
+      var got = t("got_letter", { l: r.letter });
+      $("heard").textContent = got;
+      sayAloud(got, code);
+      guess(r.letter);
     } else if (r.type === "new") {
       if (r.category) act({ action: "new_game", category: r.category, language: code });
       else openNew();
@@ -699,17 +700,6 @@
     if (id) { $("new-dialog").close(); act({ action: "new_game", category: id, language: pickerLang }); }
     else $("heard").textContent = t("unknown_theme", { h: alts[0] });
   }
-
-  // ── confirm ──
-  var pending = null;
-  function askConfirm(letter) {
-    pending = letter;
-    $("confirm-letter").replaceChildren(makeTile(CODES.indexOf(letter)).el);
-    $("confirm-yes").textContent = t("confirm_send", { l: letter });
-    $("confirm-dialog").showModal();
-  }
-  $("confirm-yes").addEventListener("click", function () { $("confirm-dialog").close(); if (pending) guess(pending); pending = null; });
-  $("confirm-no").addEventListener("click", function () { $("confirm-dialog").close(); pending = null; listen("move"); });
 
   // ── new game ──
   function fillCategories() {
@@ -766,7 +756,7 @@
   // ── settings ──
   function openSettings() {
     $("cfg-url").value = cfg.url; $("cfg-token").value = cfg.token;
-    $("cfg-board").value = cfg.board; $("cfg-gap").value = cfg.gap; $("cfg-auto").checked = cfg.auto;
+    $("cfg-board").value = cfg.board; $("cfg-gap").value = cfg.gap; $("cfg-speak").checked = cfg.speak;
     $("cfg-lang").value = cfg.lang;
     $("cfg-result").textContent = "";
     $("settings-dialog").showModal();
@@ -777,7 +767,7 @@
     cfg.board = $("cfg-board").value.trim() || "primary";
     var gap = parseInt($("cfg-gap").value, 10);
     cfg.gap = isNaN(gap) ? 15 : Math.max(0, Math.min(120, gap));
-    cfg.auto = $("cfg-auto").checked;
+    cfg.speak = $("cfg-speak").checked;
     cfg.lang = $("cfg-lang").value === "pt" ? "pt" : "en";
   }
   $("cfg-lang").addEventListener("change", function () { readSettings(); appliedLang = null; applyLanguage(); });

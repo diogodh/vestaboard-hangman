@@ -18,7 +18,9 @@ Each game has a language, `en` or `pt`. It picks the word list, the words the bo
 |---|---|
 | 1 | The theme, centred. When the game ends: `YOU WIN` between green tiles or `GAME OVER` between red tiles (`GANHASTE` / `PERDESTE` in Portuguese) |
 | 2 | The word: one white tile per hidden letter, black gaps for spaces, hyphens shown. When the game ends, the whole word |
-| 3 | Wrong letters on the left, `❤` and lives on the right |
+| 3 | One tile per life. A wrong letter takes the place of a `❤` from the left; a wrong word turns the last `❤` into a red tile |
+
+A mistake turns a single tile of row 3, so the letter and the lost life land together. A number counting down needs almost a full turn of its flaps. If you prefer it anyway, set **Show lives as** to Number.
 
 The board has no accents or Ç, so words are shown without them (AÇORES → ACORES) and guessing C reveals Ç. On a Flagship (22 × 6) the three rows go on rows 2, 4 and 6.
 
@@ -64,6 +66,7 @@ The plugin draws the board by itself through its trigger. The variables are ther
 |---|---|---|
 | Default language (`language`) | `en` | Language for games started without one: `en` or `pt` |
 | Lives (`lives`) | `10` | Mistakes allowed before you lose (3–10) |
+| Show lives as (`lives_display`) | `hearts` | `hearts`, or `number` for a counter in the corner |
 | Minutes on the board without moves (`board_minutes`) | `480` | After this long without a move, the board goes back to its schedule |
 | Your own themes (`custom_words`) | empty | One theme per line: `Theme: word, word`. Up to 15 characters per word. Offered in both languages |
 | Trigger page (`trigger_page_id`) | empty | Leave empty: the plugin draws the board itself |
@@ -75,7 +78,7 @@ The plugin draws the board by itself through its trigger. The variables are ther
 - No repeated words until a theme runs out
 - The remote shows a live copy of the board, flap by flap: the game while one is on, or whatever the board is showing otherwise
 - Voice remote that understands letter names (“bee”, “aitch” / «bê», «agá»), “letter P”, spelling out (“B for Bravo” / «B de Braga»), “the word is…”, “new game animals” and “quit game”
-- Confirms each letter before sending (can be turned off), with an on-screen keyboard as a fallback
+- Sends each letter as soon as it understands it and says which one it was (the voice can be turned off), with an on-screen keyboard as a fallback
 - The result stays on the board until a new game starts or someone takes it off
 - A game in progress survives a FiestaBoard restart and goes back on the board
 - Respects the Vestaboard Cloud API limit of one update every 15 seconds

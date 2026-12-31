@@ -217,21 +217,33 @@ class TestBoardLines:
         grid = note_grid(game.board_lines())
         assert grid[1].count(WHITE_CODE) == 6
 
-    def test_footer_puts_lives_bottom_right(self, game):
-        game.guess_letter("Z")
-        grid = note_grid(game.board_lines())
-        assert grid[2][-2:] == [HEART_CODE, 35]  # ❤ then "9" (flap code 35)
-        assert grid[2][0] == ord("Z") - ord("A") + 1
+    def test_start_shows_one_heart_per_life(self, game):
+        assert game.board_lines()[2].strip() == "❤" * 10
 
-    def test_ten_lives_fit_with_ten_wrong_letters(self, game):
+    @pytest.mark.parametrize(
+        ("mistake", "expected"),
+        [({"action": "guess", "letter": "Z"}, 26), ({"action": "solve", "word": "Madeira"}, RED_CODE)],
+    )
+    def test_each_mistake_turns_a_single_heart(self, game, mistake, expected):
+        game.guess_letter("B")
+        game.guess_word("Pico")
+        before = note_grid(game.board_lines())[2]
+        game.receive_payload(mistake, {})
+        after = note_grid(game.board_lines())[2]
+        changed = [(old, new) for old, new in zip(before, after, strict=True) if old != new]
+        assert changed == [(HEART_CODE, expected)]
+        assert after.count(HEART_CODE) == int(game.public_data()["lives"])
+
+    def test_ten_wrong_letters_use_up_every_heart(self, game):
         for letter in "BDFGHIJKLM":
             game.guess_letter(letter)
-        lines = game.board_lines()
-        assert lines[2].startswith("BDFGHIJKLM") and lines[2].endswith("❤0")
-        assert len(lines[2]) == 15
+        assert game.board_lines()[2].strip() == "BDFGHIJKLM"
 
-    def test_start_shows_heart_ten(self, game):
-        assert game.board_lines()[2].endswith("❤10")
+    def test_lives_can_be_a_number(self, game):
+        game.config = {**game.config, "lives_display": "number"}
+        assert game.board_lines()[2] == " " * 12 + "❤10"
+        game.guess_letter("Z")
+        assert game.board_lines()[2] == "Z" + " " * 12 + "❤9"
 
     def test_theme_is_on_the_first_row(self, game):
         assert game.board_lines()[0].strip() == "ILHAS"

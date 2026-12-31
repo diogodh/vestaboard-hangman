@@ -20,7 +20,12 @@ Board layout on a Vestaboard Note (15 x 3):
 
     row 1  theme, centred                       COUNTRIES
     row 2  one white tile per hidden letter      P..T...L   (. = white tile)
-    row 3  wrong letters left, lives right       ESI         ♥7
+    row 3  one tile per life; a wrong letter       ESI♥♥♥♥♥♥♥
+           takes the place of a heart
+
+A mistake changes a single tile of row 3. Flaps only turn one way, so a
+number counting down (7 to 6) needs almost a full turn and lands seconds
+after the wrong letter does.
 """
 
 from __future__ import annotations
@@ -52,6 +57,8 @@ RED_TILE = "{63}"
 HEART = "❤"  # flap code 62: a heart on every Vestaboard Note
 
 DEFAULT_LIVES = 10
+LIVES_AS_HEARTS = "hearts"
+LIVES_AS_NUMBER = "number"
 DEFAULT_BOARD_MINUTES = 480
 DEFAULT_COLS = 15
 DEFAULT_ROWS = 3
@@ -178,6 +185,10 @@ class HangmanPlugin(PluginBase):
             return max(3, min(10, int(value)))
         except (TypeError, ValueError):
             return DEFAULT_LIVES
+
+    @property
+    def lives_display(self) -> str:
+        return LIVES_AS_NUMBER if self.config.get("lives_display") == LIVES_AS_NUMBER else LIVES_AS_HEARTS
 
     @property
     def board_minutes(self) -> int:
@@ -347,17 +358,25 @@ class HangmanPlugin(PluginBase):
             else:
                 title = text_tokens(self._state["category_label"])
             word_tokens = [c if c is not None else WHITE_TILE for c in self.cells(reveal=finished)]
-            lives = f"{HEART}{self.lives_left()}"
-            room = cols - len(lives) - 1
-            wrong = "".join(self._state["wrong"])[:room]
-            footer = wrong + " " * (cols - len(wrong) - len(lives)) + lives
-            lines = [center_tokens(title, cols), center_tokens(word_tokens, cols), footer]
+            lines = [center_tokens(title, cols), center_tokens(word_tokens, cols), self._footer(cols)]
 
         if rows >= 6:
             lines = ["", lines[0], "", lines[1], "", lines[2]] + [""] * (rows - 6)
         else:
             lines = (lines + [""] * rows)[:rows]
         return lines
+
+    def _footer(self, cols: int) -> str:
+        """Wrong letters and lives, on the last row."""
+        wrong = self._state["wrong"]
+        if self.lives_display == LIVES_AS_NUMBER:
+            lives = f"{HEART}{self.lives_left()}"
+            letters = "".join(wrong)[: cols - len(lives) - 1]
+            return letters + " " * (cols - len(letters) - len(lives)) + lives
+        # Letters fill up from the left and wrong words from the right, so
+        # each mistake turns exactly one heart and moves nothing else.
+        lost_to_words = int(self._state["wrong_words"])
+        return center_tokens([*wrong, *[HEART] * self.lives_left(), *[RED_TILE] * lost_to_words], cols)
 
     def public_data(self) -> dict[str, Any]:
         """Everything the phone and templates may see. The word only once the game is over."""

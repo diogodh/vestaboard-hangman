@@ -44,6 +44,7 @@ The plugin puts a game of hangman on your board and your phone becomes the remot
 |---|---|---|---|
 | Default language | `en` / `pt` | `en` | Language for games started without one. The phone picks one for each game it starts |
 | Lives | number (3–10) | `10` | Mistakes allowed. With 10, each mistake is one stroke of the drawing |
+| Show lives as | `hearts` / `number` | `hearts` | Hearts: a wrong letter takes the place of a heart. Number: a counter in the corner, a few seconds slower to turn |
 | Minutes on the board without moves | number (5–1440) | `480` | After this long without a move, the board goes back to its schedule |
 | Your own themes | text | empty | One theme per line: `Bands: Queen, Abba, Blur`. Up to 15 characters per word, spaces included. Letters, spaces and hyphens only. Offered in both languages |
 | Trigger page | page | empty | Leave empty: the plugin draws the board itself |
@@ -71,4 +72,4 @@ The phone listens in the language of the game in play.
 - **The board is slow to change.** The Vestaboard Cloud API takes one update every 15 seconds. The phone shows a countdown and sends the latest move by itself.
 - **The game doesn't show on the board.** If you changed page by hand in FiestaBoard, FiestaBoard respects that and won't show that game again. Start a new game to put it back.
 - **The microphone does nothing.** Open the page in Chrome and allow the microphone for the site. Speech recognition needs an internet connection.
-- **It hears the wrong letter.** Spell it out (“D for Delta” / «D de Dado»), or turn off sending straight away so you confirm each letter.
+- **It hears the wrong letter.** Letters are sent without asking first, so spell out the ones that sound alike (“D for Delta” / «D de Dado»).

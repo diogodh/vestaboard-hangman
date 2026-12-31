@@ -1,7 +1,7 @@
 {
   "id": "vestaboard_hangman",
   "name": "Hangman",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Hangman on your board, played by voice from your phone, in English or Portuguese",
   "author": "Diogo",
   "icon": "gamepad-2",
@@ -11,7 +11,7 @@
   "screenshots": [
     {
       "src": "docs/board-display.png",
-      "alt": "Hangman on a Vestaboard Note: theme, hidden letters as white tiles, wrong letters and lives",
+      "alt": "Hangman on a Vestaboard Note: theme, hidden letters as white tiles, and wrong letters taking the place of hearts",
       "primary": true
     }
   ],
@@ -46,6 +46,20 @@
         "default": 10,
         "minimum": 3,
         "maximum": 10
+      },
+      "lives_display": {
+        "type": "string",
+        "title": "Show lives as",
+        "description": "Hearts: a wrong letter takes the place of a heart, so both change at once. Number: a counter in the corner, which takes a few seconds longer to turn.",
+        "enum": [
+          "hearts",
+          "number"
+        ],
+        "enumNames": [
+          "Hearts",
+          "Number"
+        ],
+        "default": "hearts"
       },
       "board_minutes": {
         "type": "integer",
@@ -115,7 +129,7 @@
       }
     }
   },
-  "teaser": "HANGMAN ESI ❤7",
+  "teaser": "HANGMAN ESI ❤❤❤",
   "previews": [
     {
       "device_type": "flagship",
@@ -125,7 +139,7 @@
         "",
         "    P{69}{69}T{69}{69}{69}L",
         "",
-        "ESI                 ❤7"
+        "      ESI❤❤❤❤❤❤❤"
       ]
     },
     {
@@ -133,7 +147,7 @@
       "rows": [
         "   COUNTRIES",
         "   P{69}{69}T{69}{69}{69}L",
-        "ESI          ❤7"
+        "  ESI❤❤❤❤❤❤❤"
       ]
     }
   ]
