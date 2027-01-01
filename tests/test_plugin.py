@@ -105,8 +105,8 @@ class TestNewGame:
         assert data["cells"] == [None] * 6
         assert "ACORES" not in json.dumps(data)
 
-    def test_new_game_uses_configured_lives(self, game):
-        assert game.public_data()["lives"] == "10"
+    def test_new_game_has_nine_lives(self, game):
+        assert game.public_data()["lives"] == "9"
 
     def test_random_category(self, plugin):
         plugin.receive_payload({"action": "new_game", "category": "random"}, {})
@@ -138,14 +138,14 @@ class TestGuessing:
     def test_miss_costs_a_life_and_lists_the_letter(self, game):
         game.receive_payload({"action": "guess", "letter": "Z"}, {})
         data = game.public_data()
-        assert data["lives"] == "9" and data["wrong_letters"] == "Z"
+        assert data["lives"] == "8" and data["wrong_letters"] == "Z"
         assert data["event"]["type"] == "miss"
 
     def test_repeat_costs_nothing(self, game):
         game.receive_payload({"action": "guess", "letter": "Z"}, {})
         game.receive_payload({"action": "guess", "letter": "Z"}, {})
         data = game.public_data()
-        assert data["lives"] == "9" and data["event"]["type"] == "repeat"
+        assert data["lives"] == "8" and data["event"]["type"] == "repeat"
 
     def test_invalid_letter_is_rejected(self, game):
         with pytest.raises(ValueError):
@@ -158,8 +158,8 @@ class TestGuessing:
         assert data["status"] == "won"
         assert data["word"] == "ACORES" and data["word_label"] == "Açores"
 
-    def test_ten_misses_lose(self, game):
-        for letter in "BDFGHIJKLM":
+    def test_nine_misses_lose(self, game):
+        for letter in "BDFGHIJKL":
             game.receive_payload({"action": "guess", "letter": letter}, {})
         data = game.public_data()
         assert data["status"] == "lost"
@@ -181,18 +181,24 @@ class TestGuessing:
     def test_wrong_solve_costs_a_life_without_listing_letters(self, game):
         game.receive_payload({"action": "solve", "word": "Madeira"}, {})
         data = game.public_data()
-        assert data["lives"] == "9" and data["wrong_letters"] == ""
+        assert data["lives"] == "8" and data["wrong_letters"] == ""
         assert data["event"]["type"] == "word_miss"
 
     def test_empty_solve_is_rejected(self, game):
         with pytest.raises(ValueError):
             game.receive_payload({"action": "solve", "word": "  "}, {})
 
-    def test_drawing_scales_with_fewer_lives(self, plugin):
-        plugin.config = {**plugin.config, "lives": 5, "custom_words": "Ilhas: Açores"}
-        plugin.new_game("custom_ilhas")
-        plugin.guess_letter("Z")
-        assert plugin.public_data()["drawing_step"] == 2
+    def test_every_mistake_adds_to_the_drawing(self, game):
+        steps = []
+        for letter in "BDFGHIJKL":
+            game.guess_letter(letter)
+            steps.append(game.public_data()["drawing_step"])
+        assert steps == [1, 2, 3, 4, 6, 7, 8, 9, 10]
+
+    def test_a_lives_setting_saved_by_an_older_version_is_ignored(self, game):
+        game.config = {**game.config, "lives": 10}
+        game.new_game("custom_ilhas")
+        assert game.public_data()["max_lives"] == "9"
 
 
 class TestPayloadValidation:
@@ -218,14 +224,11 @@ class TestBoardLines:
         assert grid[1].count(WHITE_CODE) == 6
 
     def test_start_shows_one_heart_per_life(self, game):
-        assert game.board_lines()[2].count("❤") == 10
+        assert game.board_lines()[2].count("❤") == 9
 
-    @pytest.mark.parametrize("lives", range(3, 11))
-    def test_lives_are_centred(self, game, lives):
-        game.config = {**game.config, "lives": lives}
-        game.receive_payload({"action": "new_game", "category": "custom_ilhas"}, {})
+    def test_lives_are_centred(self, game):
         row = note_grid(game.board_lines())[2]
-        assert row == row[::-1] and row.count(HEART_CODE) == lives
+        assert row == [0] * 3 + [HEART_CODE] * 9 + [0] * 3
 
     @pytest.mark.parametrize(
         ("mistake", "expected"),
@@ -241,16 +244,16 @@ class TestBoardLines:
         assert changed == [(HEART_CODE, expected)]
         assert after.count(HEART_CODE) == int(game.public_data()["lives"])
 
-    def test_ten_wrong_letters_use_up_every_heart(self, game):
-        for letter in "BDFGHIJKLM":
+    def test_nine_wrong_letters_use_up_every_heart(self, game):
+        for letter in "BDFGHIJKL":
             game.guess_letter(letter)
-        assert game.board_lines()[2].strip() == "BDFGH IJKLM"
+        assert game.board_lines()[2].strip() == "BDFGHIJKL"
 
     def test_lives_can_be_a_number(self, game):
         game.config = {**game.config, "lives_display": "number"}
-        assert game.board_lines()[2] == " " * 12 + "❤10"
+        assert game.board_lines()[2] == " " * 13 + "❤9"
         game.guess_letter("Z")
-        assert game.board_lines()[2] == "Z" + " " * 12 + "❤9"
+        assert game.board_lines()[2] == "Z" + " " * 12 + "❤8"
 
     def test_theme_is_on_the_first_row(self, game):
         assert game.board_lines()[0].strip() == "ILHAS"
@@ -416,7 +419,7 @@ class TestPersistence:
         blocker.write_text("x")
         monkeypatch.setattr(game, "_state_path", lambda: blocker / "state.json")
         game.receive_payload({"action": "guess", "letter": "Z"}, {})
-        assert game.public_data()["lives"] == "9"
+        assert game.public_data()["lives"] == "8"
 
 
 # ── settings ─────────────────────────────────────────────────────────────────
@@ -424,10 +427,7 @@ class TestPersistence:
 
 class TestSettings:
     def test_valid_config(self, plugin):
-        assert plugin.validate_config({"lives": 10, "board_minutes": 480, "custom_words": ""}) == []
-
-    def test_lives_out_of_range(self, plugin):
-        assert plugin.validate_config({"lives": 12})
+        assert plugin.validate_config({"board_minutes": 480, "custom_words": ""}) == []
 
     def test_minutes_out_of_range(self, plugin):
         assert plugin.validate_config({"board_minutes": 1})
@@ -436,8 +436,8 @@ class TestSettings:
         assert plugin.validate_config({"custom_words": "sem dois pontos"})
 
     def test_garbage_settings_fall_back_to_defaults(self, plugin):
-        plugin.config = {"lives": "muitas", "board_minutes": None}
-        assert plugin.max_lives == 10 and plugin.board_minutes == 480
+        plugin.config = {"board_minutes": None}
+        assert plugin.board_minutes == 480
 
     def test_manifest_variables_are_all_reported(self, game, manifest):
         data = game.public_data()

@@ -20,7 +20,7 @@ Board layout on a Vestaboard Note (15 x 3):
 
     row 1  theme, centred                       COUNTRIES
     row 2  one white tile per hidden letter      P..T...L   (. = white tile)
-    row 3  one tile per life; a wrong letter       ESI♥♥ ♥♥♥♥♥
+    row 3  one tile per life; a wrong letter       ESI♥♥♥♥♥♥
            takes the place of a heart
 
 A mistake changes a single tile of row 3. Flaps only turn one way, so a
@@ -56,7 +56,7 @@ GREEN_TILE = "{66}"
 RED_TILE = "{63}"
 HEART = "❤"  # flap code 62: a heart on every Vestaboard Note
 
-DEFAULT_LIVES = 10
+LIVES = 9  # an odd number, so the row of hearts is centred on 15 tiles
 LIVES_AS_HEARTS = "hearts"
 LIVES_AS_NUMBER = "number"
 DEFAULT_BOARD_MINUTES = 480
@@ -71,8 +71,8 @@ STATUS_PLAYING = "playing"
 STATUS_WON = "won"
 STATUS_LOST = "lost"
 
-# The phone draws the classic 10-stroke hangman. With fewer lives the
-# strokes advance faster; drawing_step always runs from 0 to 10.
+# The phone draws the classic 10-stroke hangman. With 9 lives the fifth
+# mistake draws two strokes, so the last one always completes it.
 DRAWING_STEPS = 10
 
 # What the board itself says, per language. Every entry fits 15 tiles.
@@ -179,14 +179,6 @@ class HangmanPlugin(PluginBase):
     # ── settings ──
 
     @property
-    def max_lives(self) -> int:
-        value = self.config.get("lives", DEFAULT_LIVES)
-        try:
-            return max(3, min(10, int(value)))
-        except (TypeError, ValueError):
-            return DEFAULT_LIVES
-
-    @property
     def lives_display(self) -> str:
         return LIVES_AS_NUMBER if self.config.get("lives_display") == LIVES_AS_NUMBER else LIVES_AS_HEARTS
 
@@ -205,9 +197,6 @@ class HangmanPlugin(PluginBase):
 
     def validate_config(self, config: dict[str, Any]) -> list[str]:
         errors: list[str] = []
-        lives = config.get("lives", DEFAULT_LIVES)
-        if not isinstance(lives, int) or not 3 <= lives <= 10:
-            errors.append("Lives must be a number from 3 to 10")
         minutes = config.get("board_minutes", DEFAULT_BOARD_MINUTES)
         if not isinstance(minutes, int) or not 5 <= minutes <= 1440:
             errors.append("Minutes on the board must be from 5 to 1440")
@@ -263,7 +252,7 @@ class HangmanPlugin(PluginBase):
             "guessed": [],
             "wrong": [],
             "wrong_words": 0,
-            "max_lives": DEFAULT_LIVES,
+            "max_lives": LIVES,
             "history": [],
             "event": {"seq": 0, "type": "none"},
             "on_board": False,
@@ -327,7 +316,7 @@ class HangmanPlugin(PluginBase):
         """How many of the 10 drawing strokes the phone shows."""
         if self._state["status"] == STATUS_LOST:
             return DRAWING_STEPS
-        max_lives = int(self._state["max_lives"]) or DEFAULT_LIVES
+        max_lives = int(self._state["max_lives"]) or LIVES
         return min(DRAWING_STEPS, round(self.errors() * DRAWING_STEPS / max_lives))
 
     def cells(self, reveal: bool = False) -> list[str | None]:
@@ -377,9 +366,6 @@ class HangmanPlugin(PluginBase):
         # each mistake turns exactly one heart and moves nothing else.
         lost_to_words = int(self._state["wrong_words"])
         tiles = [*wrong, *[HEART] * self.lives_left(), *[RED_TILE] * lost_to_words]
-        if cols % 2 and len(tiles) % 2 == 0:
-            # An even row can't be centred on 15 tiles, so split it in the middle.
-            tiles.insert(len(tiles) // 2, " ")
         return center_tokens(tiles, cols)
 
     def public_data(self) -> dict[str, Any]:
@@ -431,7 +417,7 @@ class HangmanPlugin(PluginBase):
                     "category_id": cat_id,
                     "category_label": label,
                     "word": word,
-                    "max_lives": self.max_lives,
+                    "max_lives": LIVES,
                     "history": history,
                     "event": event,
                     "on_board": True,

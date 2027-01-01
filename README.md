@@ -18,7 +18,7 @@ Each game has a language, `en` or `pt`. It picks the word list, the words the bo
 |---|---|
 | 1 | The theme, centred. When the game ends: `YOU WIN` between green tiles or `GAME OVER` between red tiles (`GANHASTE` / `PERDESTE` in Portuguese) |
 | 2 | The word: one white tile per hidden letter, black gaps for spaces, hyphens shown. When the game ends, the whole word |
-| 3 | One tile per life. A wrong letter takes the place of a `❤` from the left; a wrong word turns the last `❤` into a red tile. With an even number of lives there is a gap in the middle, so the row is centred |
+| 3 | One tile per life. A wrong letter takes the place of a `❤` from the left; a wrong word turns the last `❤` into a red tile |
 
 A mistake turns a single tile of row 3, so the letter and the lost life land together. A number counting down needs almost a full turn of its flaps. If you prefer it anyway, set **Show lives as** to Number.
 
@@ -35,7 +35,7 @@ Actions accepted by `receive`: `new_game` (with `category`, or `random`, and opt
 
 ### The drawing
 
-With 10 lives each mistake is one stroke of the classic drawing: ground, post, beam, rope, head, body, two arms, two legs. With fewer lives the strokes advance faster (`drawing_step` always runs from 0 to 10).
+Every game has 9 lives. Each mistake adds a stroke to the classic drawing (ground, post, beam, rope, head, body, two arms, two legs), and the fifth adds two, so the ninth completes it (`drawing_step` runs from 0 to 10).
 
 ## Template Variables
 
@@ -46,7 +46,7 @@ With 10 lives each mistake is one stroke of the classic drawing: ground, post, b
 | `{{vestaboard_hangman.theme}}` | `COUNTRIES` | Theme of the word in play |
 | `{{vestaboard_hangman.masked}}` | `P _ _ T _ _ _ L` | The word with hidden letters as `_` |
 | `{{vestaboard_hangman.wrong_letters}}` | `ESI` | Wrong letters guessed so far |
-| `{{vestaboard_hangman.lives}}` | `7` | Lives left |
+| `{{vestaboard_hangman.lives}}` | `6` | Lives left |
 | `{{vestaboard_hangman.status}}` | `playing` | `idle`, `playing`, `won` or `lost` |
 | `{{vestaboard_hangman.language}}` | `en` | Language of the game in play |
 
@@ -65,7 +65,6 @@ The plugin draws the board by itself through its trigger. The variables are ther
 | Setting | Default | Description |
 |---|---|---|
 | Default language (`language`) | `en` | Language for games started without one: `en` or `pt` |
-| Lives (`lives`) | `10` | Mistakes allowed before you lose (3–10) |
 | Show lives as (`lives_display`) | `hearts` | `hearts`, or `number` for a counter in the corner |
 | Minutes on the board without moves (`board_minutes`) | `480` | After this long without a move, the board goes back to its schedule |
 | Your own themes (`custom_words`) | empty | One theme per line: `Theme: word, word`. Up to 15 characters per word. Offered in both languages |

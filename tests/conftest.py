@@ -53,7 +53,7 @@ def manifest():
 @pytest.fixture
 def plugin(mod, manifest):
     p = mod.HangmanPlugin(manifest)
-    p.config = {"lives": 10, "board_minutes": 480, "custom_words": ""}
+    p.config = {"board_minutes": 480, "custom_words": ""}
     return p
 
 

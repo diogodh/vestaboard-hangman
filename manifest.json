@@ -1,7 +1,7 @@
 {
   "id": "vestaboard_hangman",
   "name": "Hangman",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Hangman on your board, played by voice from your phone, in English or Portuguese",
   "author": "Diogo",
   "icon": "gamepad-2",
@@ -38,14 +38,6 @@
           "Português"
         ],
         "default": "en"
-      },
-      "lives": {
-        "type": "integer",
-        "title": "Lives",
-        "description": "Mistakes allowed before you lose. 10 draws the whole hangman, one stroke per mistake.",
-        "default": 10,
-        "minimum": 3,
-        "maximum": 10
       },
       "lives_display": {
         "type": "string",
@@ -139,7 +131,7 @@
         "",
         "    P{69}{69}T{69}{69}{69}L",
         "",
-        "      ESI❤❤❤❤❤❤❤"
+        "      ESI❤❤❤❤❤❤"
       ]
     },
     {
@@ -147,7 +139,7 @@
       "rows": [
         "   COUNTRIES",
         "   P{69}{69}T{69}{69}{69}L",
-        "  ESI❤❤ ❤❤❤❤❤"
+        "   ESI❤❤❤❤❤❤"
       ]
     }
   ]

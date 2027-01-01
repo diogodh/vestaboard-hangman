@@ -34,7 +34,7 @@ The plugin puts a game of hangman on your board and your phone becomes the remot
 | `{{vestaboard_hangman.theme}}` | `COUNTRIES` | Theme of the word in play |
 | `{{vestaboard_hangman.masked}}` | `P _ _ T _ _ _ L` | The word with hidden letters as `_` |
 | `{{vestaboard_hangman.wrong_letters}}` | `ESI` | Wrong letters guessed so far |
-| `{{vestaboard_hangman.lives}}` | `7` | Lives left |
+| `{{vestaboard_hangman.lives}}` | `6` | Lives left |
 | `{{vestaboard_hangman.status}}` | `playing` | `idle`, `playing`, `won` or `lost` |
 | `{{vestaboard_hangman.language}}` | `en` | Language of the game in play |
 
@@ -43,7 +43,6 @@ The plugin puts a game of hangman on your board and your phone becomes the remot
 | Setting | Type | Default | Description |
 |---|---|---|---|
 | Default language | `en` / `pt` | `en` | Language for games started without one. The phone picks one for each game it starts |
-| Lives | number (3–10) | `10` | Mistakes allowed. With 10, each mistake is one stroke of the drawing |
 | Show lives as | `hearts` / `number` | `hearts` | Hearts: a wrong letter takes the place of a heart. Number: a counter in the corner, a few seconds slower to turn |
 | Minutes on the board without moves | number (5–1440) | `480` | After this long without a move, the board goes back to its schedule |
 | Your own themes | text | empty | One theme per line: `Bands: Queen, Abba, Blur`. Up to 15 characters per word, spaces included. Letters, spaces and hyphens only. Offered in both languages |
