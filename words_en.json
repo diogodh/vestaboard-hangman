@@ -46,5 +46,9 @@
   "human_body": {
     "label": "Human body",
     "words": ["Heart", "Lung", "Liver", "Stomach", "Brain", "Kidney", "Pancreas", "Spleen", "Bladder", "Oesophagus", "Trachea", "Larynx", "Pharynx", "Duodenum", "Intestine", "Gallbladder", "Appendix", "Tonsil", "Skull", "Jaw", "Collarbone", "Shoulder Blade", "Sternum", "Rib", "Vertebra", "Femur", "Humerus", "Radius", "Ulna", "Tibia", "Fibula", "Kneecap", "Tendon", "Cartilage", "Cornea", "Retina", "Iris", "Eardrum"]
+  },
+  "art": {
+    "label": "Art",
+    "words": ["Origami"]
   }
 }

@@ -229,7 +229,9 @@ class HangmanPlugin(PluginBase):
         if not cats:
             raise ValueError("No themes with playable words")
         if not category_id or category_id == RANDOM_CATEGORY:
-            category_id = random.choice(list(cats))
+            # A theme with a single word is only played when asked for.
+            varied = [cid for cid, cat in cats.items() if len(cat["words"]) > 1]
+            category_id = random.choice(varied or list(cats))
         if category_id not in cats:
             raise ValueError(f"Unknown theme: {category_id}")
         cat = cats[category_id]

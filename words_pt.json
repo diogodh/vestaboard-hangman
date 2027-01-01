@@ -46,5 +46,9 @@
   "corpo_humano": {
     "label": "Corpo humano",
     "words": ["Coração", "Pulmão", "Fígado", "Estômago", "Cérebro", "Rim", "Pâncreas", "Baço", "Bexiga", "Esófago", "Traqueia", "Laringe", "Faringe", "Duodeno", "Intestino", "Vesícula", "Apêndice", "Amígdala", "Crânio", "Mandíbula", "Clavícula", "Omoplata", "Esterno", "Costela", "Vértebra", "Fémur", "Úmero", "Rádio", "Cúbito", "Tíbia", "Perónio", "Rótula", "Tendão", "Cartilagem", "Córnea", "Retina", "Íris", "Tímpano"]
+  },
+  "arte": {
+    "label": "Arte",
+    "words": ["Origami"]
   }
 }

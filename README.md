@@ -73,6 +73,7 @@ The plugin draws the board by itself through its trigger. The variables are ther
 ## Features
 
 - 12 themes in English (countries, capitals, cities, animals, fruit, food, jobs, sports, instruments, colours, movies, human body) and 12 in European Portuguese, plus your own
+- An Art theme (Arte in Portuguese) whose word is always ORIGAMI, for demos. Random never picks a theme with a single word
 - Language chosen per game from the phone
 - No repeated words until a theme runs out
 - The remote shows a live copy of the board, flap by flap: the game while one is on, or whatever the board is showing otherwise

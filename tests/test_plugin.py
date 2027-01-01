@@ -75,7 +75,8 @@ class TestWordPool:
     def test_every_builtin_theme_name_fits_and_has_enough_words(self, mod, lang):
         for cat in load_pool(mod, lang).values():
             assert len(mod.normalize(cat["label"])) <= 15
-            assert len(cat["words"]) >= 25
+            if cat["words"] != ["Origami"]:
+                assert len(cat["words"]) >= 25
 
     def test_both_languages_have_the_same_number_of_themes(self, mod):
         assert len(load_pool(mod, "en")) == len(load_pool(mod, "pt"))
@@ -107,6 +108,19 @@ class TestNewGame:
 
     def test_new_game_has_nine_lives(self, game):
         assert game.public_data()["lives"] == "9"
+
+    @pytest.mark.parametrize(("language", "theme", "title"), [("pt", "arte", "ARTE"), ("en", "art", "ART")])
+    def test_art_is_always_origami(self, plugin, language, theme, title):
+        for _ in range(5):
+            plugin.new_game(theme, language)
+            assert plugin.board_lines()[0].strip() == title
+            plugin.guess_word("origami")
+            assert plugin.public_data()["word"] == "ORIGAMI" and plugin.public_data()["status"] == "won"
+
+    def test_random_skips_themes_with_a_single_word(self, plugin):
+        for _ in range(300):
+            plugin.new_game("random", "pt")
+            assert plugin.public_data()["word_label"] != "Origami"
 
     def test_random_category(self, plugin):
         plugin.receive_payload({"action": "new_game", "category": "random"}, {})
