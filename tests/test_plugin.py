@@ -274,6 +274,7 @@ class TestBoardLines:
 
     def test_won_title_has_green_tiles_and_word_revealed(self, game):
         game.guess_word("Açores")
+        game.receive_payload({"action": "show_result"}, {})
         grid = note_grid(game.board_lines())
         assert grid[0].count(GREEN_CODE) == 2
         assert WHITE_CODE not in grid[1]
@@ -281,6 +282,7 @@ class TestBoardLines:
     def test_lost_title_has_red_tiles(self, game):
         for letter in "BDFGHIJKLM":
             game.guess_letter(letter)
+        game.receive_payload({"action": "show_result"}, {})
         assert note_grid(game.board_lines())[0].count(RED_CODE) == 2
 
     def test_spaces_in_word_stay_black(self, plugin):
@@ -436,6 +438,52 @@ class TestPersistence:
         assert game.public_data()["lives"] == "8"
 
 
+# ── the last move, then the result ───────────────────────────────────────────
+
+
+class TestLastMoveBeforeResult:
+    @staticmethod
+    def shown():
+        from src.triggers.service import get_trigger_service
+
+        return [line.strip() for line in get_trigger_service().get_active_trigger().formatted_lines]
+
+    def win(self, game):
+        for letter in "ACORES":
+            game.receive_payload({"action": "guess", "letter": letter}, {})
+
+    def test_full_word_first_then_the_result(self, game):
+        self.win(game)
+        assert self.shown()[:2] == ["ILHAS", "ACORES"]
+        assert game.public_data()["status"] == "won" and game.public_data()["result_pending"] is True
+        game.receive_payload({"action": "show_result"}, {})
+        assert self.shown()[:2] == ["{66} YOU WIN {66}", "ACORES"]
+        assert game.public_data()["result_pending"] is False
+
+    def test_last_miss_lands_before_the_word_is_revealed(self, game):
+        for letter in "BDFGHIJKL":
+            game.receive_payload({"action": "guess", "letter": letter}, {})
+        assert self.shown() == ["ILHAS", "{69}" * 6, "BDFGHIJKL"]
+        game.receive_payload({"action": "show_result"}, {})
+        assert self.shown()[:2] == ["{63} GAME OVER {63}", "ACORES"]
+
+    def test_result_shows_by_itself_if_the_phone_is_gone(self, game, mod, monkeypatch):
+        self.win(game)
+        assert game.check_triggers() == []
+        later = mod.time.time() + mod.RESULT_FALLBACK_SECONDS + 1
+        monkeypatch.setattr(mod.time, "time", lambda: later)
+        (trigger,) = game.check_triggers()
+        assert "YOU WIN" in trigger.formatted_lines[0]
+        assert game.check_triggers() == []
+
+    def test_late_request_does_not_touch_a_new_game(self, game):
+        self.win(game)
+        game.receive_payload({"action": "new_game", "category": "custom_ilhas"}, {})
+        game.receive_payload({"action": "show_result"}, {})
+        assert game.public_data()["status"] == "playing"
+        assert self.shown()[:2] == ["ILHAS", "{69}" * 6]
+
+
 # ── settings ─────────────────────────────────────────────────────────────────
 
 
@@ -492,20 +540,24 @@ class TestLanguages:
         plugin.config = {**plugin.config, "custom_words": "Islands: Azores"}
         plugin.new_game("custom_islands", "en")
         plugin.guess_word("Azores")
+        plugin.receive_payload({"action": "show_result"}, {})
         assert "YOU WIN" in plugin.board_lines()[0]
         plugin.new_game("custom_islands", "en")
         for letter in "BCDFGHIJKL":
             plugin.guess_letter(letter)
+        plugin.receive_payload({"action": "show_result"}, {})
         assert "GAME OVER" in plugin.board_lines()[0]
 
     def test_portuguese_end_screens(self, plugin):
         plugin.config = {**plugin.config, "custom_words": "Ilhas: Açores"}
         plugin.new_game("custom_ilhas", "pt")
         plugin.guess_word("Açores")
+        plugin.receive_payload({"action": "show_result"}, {})
         assert "GANHASTE" in plugin.board_lines()[0]
         plugin.new_game("custom_ilhas", "pt")
         for letter in "BDFGHIJKLM":
             plugin.guess_letter(letter)
+        plugin.receive_payload({"action": "show_result"}, {})
         assert "PERDESTE" in plugin.board_lines()[0]
 
     def test_portuguese_idle_screen(self, plugin):

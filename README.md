@@ -20,6 +20,8 @@ Each game has a language, `en` or `pt`. It picks the word list, the words the bo
 | 2 | The word: one white tile per hidden letter, black gaps for spaces, hyphens shown. When the game ends, the whole word |
 | 3 | One tile per life. A wrong letter takes the place of a `❤` from the left; a wrong word turns the last `❤` into a red tile |
 
+The last move always lands first: the finished word stays up for about 5 seconds under its theme, and only then does row 1 turn into the result.
+
 A mistake turns a single tile of row 3, so the letter and the lost life land together. A number counting down needs almost a full turn of its flaps. If you prefer it anyway, set **Show lives as** to Number.
 
 The board has no accents or Ç, so words are shown without them (AÇORES → ACORES) and guessing C reveals Ç. On a Flagship (22 × 6) the three rows go on rows 2, 4 and 6.

@@ -405,6 +405,9 @@
   }
 
   // ── board: respects the Vestaboard Cloud API send limit ──
+  // How long the last move stays on the board before the result, so its flaps
+  // have stopped turning.
+  var RESULT_DELAY = 5000;
   var lastPush = 0, pushTimer = null, pushTries = 0, countdownTimer = null, pushRun = 0, wanted = null;
   function setSync(text, tone) { $("sync").textContent = text; $("sync").dataset.tone = tone || ""; }
   function pushBoard() {
@@ -445,6 +448,7 @@
       if (!(res && res.already)) lastPush = Date.now();
       setSync(t("sync_done"));
       if (!on) showRealBoard();
+      else if (state.result_pending) pushTimer = setTimeout(function () { act({ action: "show_result" }); }, RESULT_DELAY);
     }).catch(function (err) {
       if (run !== pushRun) return;
       if (err.status === 409) {

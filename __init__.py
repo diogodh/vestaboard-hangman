@@ -71,6 +71,10 @@ STATUS_PLAYING = "playing"
 STATUS_WON = "won"
 STATUS_LOST = "lost"
 
+# The board shows the last move before the result. The phone asks for the
+# result once that move has landed; if it never does, show it after this long.
+RESULT_FALLBACK_SECONDS = 30
+
 # The phone draws the classic 10-stroke hangman. With 9 lives the fifth
 # mistake draws two strokes, so the last one always completes it.
 DRAWING_STEPS = 10
@@ -258,6 +262,7 @@ class HangmanPlugin(PluginBase):
             "history": [],
             "event": {"seq": 0, "type": "none"},
             "on_board": False,
+            "result_pending": False,
             "updated_at": 0.0,
         }
 
@@ -341,10 +346,10 @@ class HangmanPlugin(PluginBase):
         if status == STATUS_IDLE:
             lines = [center_tokens(text_tokens(text["title"]), cols), "", center_tokens(text_tokens(text["prompt"]), cols)]
         else:
-            finished = status in (STATUS_WON, STATUS_LOST)
-            if status == STATUS_WON:
+            finished = status in (STATUS_WON, STATUS_LOST) and not self._state["result_pending"]
+            if finished and status == STATUS_WON:
                 title = [GREEN_TILE, " ", *text_tokens(text["won"]), " ", GREEN_TILE]
-            elif status == STATUS_LOST:
+            elif finished:
                 title = [RED_TILE, " ", *text_tokens(text["lost"]), " ", RED_TILE]
             else:
                 title = text_tokens(self._state["category_label"])
@@ -396,6 +401,7 @@ class HangmanPlugin(PluginBase):
             "word": normalize(self._state["word"]) if finished else "",
             "word_label": self._state["word"] if finished else "",
             "on_board": bool(self._state["on_board"]),
+            "result_pending": bool(self._state["result_pending"]),
             "event": dict(self._state["event"]),
             "categories": {lang: self.category_menu(lang) for lang in LANGUAGES},
         }
@@ -468,9 +474,11 @@ class HangmanPlugin(PluginBase):
     def _check_end(self) -> None:
         if self._target_letters() <= set(self._state["guessed"]):
             self._state["status"] = STATUS_WON
+            self._state["result_pending"] = True
             self._bump_event("won")
         elif self.lives_left() == 0:
             self._state["status"] = STATUS_LOST
+            self._state["result_pending"] = True
             self._bump_event("lost")
 
     def exit_game(self) -> str:
@@ -518,6 +526,11 @@ class HangmanPlugin(PluginBase):
         """
         self._retry_dropped_frame()
         with self._lock:
+            waited = time.time() - float(self._state["updated_at"])
+            if self._state["on_board"] and self._state["result_pending"] and waited >= RESULT_FALLBACK_SECONDS:
+                self._state["result_pending"] = False
+                self._save_state()
+                self._pending_refire = True
             if not self._pending_refire:
                 return []
             self._pending_refire = False
@@ -558,6 +571,11 @@ class HangmanPlugin(PluginBase):
             self.guess_letter(str(payload.get("letter", "")))
         elif action == "solve":
             self.guess_word(str(payload.get("word", "")))
+        elif action == "show_result":
+            with self._lock:
+                if not self._state["result_pending"]:
+                    return
+                self._state["result_pending"] = False
         elif action == "exit":
             self._dismiss(self.exit_game())
             self._save_state()
